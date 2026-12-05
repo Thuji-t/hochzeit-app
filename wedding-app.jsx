@@ -356,16 +356,16 @@ export default function HochzeitsApp() {
   // ===== LOADING =====
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#1c1f1a] via-[#2a2f27] to-[#1c1f1a] flex items-center justify-center">
-        <p className="text-white/70 font-light text-lg">Laden...</p>
+      <div className="min-h-screen bg-gradient-to-br from-[#f7f4ea] via-[#e9efe0] to-[#f7f4ea] flex items-center justify-center">
+        <p className="text-[#33402e]/70 font-light text-lg">Laden...</p>
       </div>
     );
   }
 
   if (!siteContent) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#1c1f1a] via-[#2a2f27] to-[#1c1f1a] flex items-center justify-center">
-        <p className="text-white/70 font-light">Fehler beim Laden. Bitte neu laden.</p>
+      <div className="min-h-screen bg-gradient-to-br from-[#f7f4ea] via-[#e9efe0] to-[#f7f4ea] flex items-center justify-center">
+        <p className="text-[#33402e]/70 font-light">Fehler beim Laden. Bitte neu laden.</p>
       </div>
     );
   }
@@ -373,7 +373,7 @@ export default function HochzeitsApp() {
   // ===== LOGIN =====
   if (!userRole) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#2a2f27] via-[#2a2f27] to-[#2a2f27] relative overflow-hidden" style={{ fontFamily: 'Segoe UI, Roboto, sans-serif' }}>
+      <div className="min-h-screen bg-gradient-to-br from-[#e9efe0] via-[#e9efe0] to-[#e9efe0] relative overflow-hidden" style={{ fontFamily: 'Segoe UI, Roboto, sans-serif' }}>
         <style>{styles}</style>
 
         {siteContent.heroImage && (
@@ -381,7 +381,7 @@ export default function HochzeitsApp() {
             className="absolute inset-0 bg-cover bg-center opacity-25"
             style={{ backgroundImage: `url(${siteContent.heroImage})` }}
           >
-            <div className="absolute inset-0 bg-gradient-to-t from-[#2a2f27] via-[#2a2f27]/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#e9efe0] via-[#e9efe0]/40 to-transparent" />
           </div>
         )}
 
@@ -389,17 +389,17 @@ export default function HochzeitsApp() {
           {currentPage === 'login' ? (
             <div className="text-center max-w-md w-full space-y-16">
               <div className="space-y-6 fade-in">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#f3ede0]/80 font-light">Wedding Invitation</p>
-                <h1 className="text-7xl text-[#f3ede0] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#33402e]/80 font-light">Wedding Invitation</p>
+                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
                   {siteContent.coupleNames.split(' & ')[0]}
                 </h1>
-                <p className="text-[#d8cdb0]/70 text-sm font-light">and</p>
-                <h1 className="text-7xl text-[#f3ede0] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
+                <p className="text-[#8a6a52]/70 text-sm font-light">and</p>
+                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
                   {siteContent.coupleNames.split(' & ')[1]}
                 </h1>
               </div>
 
-              <p className="text-[#d8d3c4]/90 text-sm font-light leading-relaxed">Please enter your name and password to view the invitation.</p>
+              <p className="text-[#5b6b56]/90 text-sm font-light leading-relaxed">Please enter your name and password to view the invitation.</p>
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="relative group">
@@ -408,7 +408,7 @@ export default function HochzeitsApp() {
                     value={loginData.name}
                     onChange={(e) => setLoginData({...loginData, name: e.target.value})}
                     placeholder="Name"
-                    className="w-full bg-white/8 border border-white/30 rounded-xl px-6 py-3.5 text-white placeholder-white/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-white/40 group-hover:bg-white/10"
+                    className="w-full bg-white/75 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
@@ -418,7 +418,7 @@ export default function HochzeitsApp() {
                     value={loginData.code}
                     onChange={(e) => setLoginData({...loginData, code: e.target.value})}
                     placeholder="Password"
-                    className="w-full bg-white/8 border border-white/30 rounded-xl px-6 py-3.5 text-white placeholder-white/50 text-center font-mono text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-white/40 group-hover:bg-white/10"
+                    className="w-full bg-white/75 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center font-mono text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
@@ -431,13 +431,13 @@ export default function HochzeitsApp() {
 
               <button
                 onClick={() => setCurrentPage('admin')}
-                className="text-white/50 hover:text-[#c9bb8e] text-xs font-light transition">
+                className="text-[#33402e]/50 hover:text-[#c9bb8e] text-xs font-light transition">
                 🔐 Admin
               </button>
             </div>
           ) : (
             <div className="text-center max-w-md w-full space-y-8">
-              <h2 className="text-3xl font-light text-white">Admin Login</h2>
+              <h2 className="text-3xl font-light text-[#33402e]">Admin Login</h2>
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div className="relative group">
                   <input 
@@ -445,7 +445,7 @@ export default function HochzeitsApp() {
                     value={adminLoginPassword}
                     onChange={(e) => setAdminLoginPassword(e.target.value)}
                     placeholder="Password"
-                    className="w-full bg-white/8 border border-white/30 rounded-xl px-6 py-3.5 text-white placeholder-white/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-white/40 group-hover:bg-white/10"
+                    className="w-full bg-white/75 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
@@ -457,7 +457,7 @@ export default function HochzeitsApp() {
               </form>
               <button
                 onClick={() => setCurrentPage('login')}
-                className="text-white/50 hover:text-[#c9bb8e] text-sm font-light">
+                className="text-[#33402e]/50 hover:text-[#c9bb8e] text-sm font-light">
                 ← Zurück
               </button>
             </div>
@@ -469,7 +469,7 @@ export default function HochzeitsApp() {
 
   // ===== MAIN APP =====
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#1c1f1a] via-[#2a2f27] to-[#1c1f1a] relative" style={{ fontFamily: 'Segoe UI, Roboto, sans-serif' }}>
+    <div className="min-h-screen bg-gradient-to-br from-[#f7f4ea] via-[#e9efe0] to-[#f7f4ea] relative" style={{ fontFamily: 'Segoe UI, Roboto, sans-serif' }}>
       <style>{styles}</style>
 
       <div className={`fixed inset-0 bg-cover bg-center z-0 pointer-events-none transition-all duration-500 ${
@@ -479,11 +479,11 @@ export default function HochzeitsApp() {
       />
 
       {(currentPage !== 'home' || envelopeOpen) && (
-        <div className="fixed inset-0 bg-gradient-to-b from-[#1c1f1a]/40 via-[#1c1f1a]/50 to-[#1c1f1a]/60 z-0 pointer-events-none" />
+        <div className="fixed inset-0 bg-gradient-to-b from-[#f7f4ea]/40 via-[#f7f4ea]/50 to-[#f7f4ea]/60 z-0 pointer-events-none" />
       )}
 
       {/* NAV */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#2a2f27]/50 backdrop-blur-2xl border-b border-white/10 shadow-2xl">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#e9efe0]/50 backdrop-blur-2xl border-b border-[#2a2f27]/10 shadow-2xl">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <button
@@ -491,18 +491,18 @@ export default function HochzeitsApp() {
               className="hover:scale-110 transition duration-300">
               <img src="/icon-192.png" alt="B & T" className="w-9 h-9 rounded-full object-cover" />
             </button>
-            <span className="hidden sm:block text-white/90 font-light text-sm">{getPageTitle()}</span>
+            <span className="hidden sm:block text-[#33402e]/90 font-light text-sm">{getPageTitle()}</span>
           </div>
           
           <button 
-            className="text-white/80 hover:text-white hover:scale-110 transition duration-300"
+            className="text-[#33402e]/80 hover:text-[#33402e] hover:scale-110 transition duration-300"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
         {mobileMenuOpen && (
-          <div className="bg-[#2a2f27]/80 backdrop-blur-2xl border-t border-white/10 p-4 space-y-3">
+          <div className="bg-[#e9efe0]/80 backdrop-blur-2xl border-t border-[#2a2f27]/10 p-4 space-y-3">
             {['home', 'timeline', 'rsvp', 'faq', 'fotos'].map(page => {
               const isAvailable = page === 'home' || canAccessTab(page);
               
@@ -519,24 +519,24 @@ export default function HochzeitsApp() {
                   }}
                   className={`block w-full text-left py-2 text-sm font-light transition ${
                     isAvailable 
-                      ? 'text-white/90 hover:text-[#c9bb8e]' 
-                      : 'text-white/30'
+                      ? 'text-[#33402e]/90 hover:text-[#c9bb8e]' 
+                      : 'text-[#33402e]/30'
                   }`}>
                   {page === 'home' ? '🏠 Home' : page === 'timeline' ? '⏰ Ablauf' : page === 'rsvp' ? '💌 RSVP' : page === 'faq' ? '❓ FAQ' : '📸 Fotos'}
-                  {!isAvailable && <span className="text-xs text-white/20 ml-2">(bald)</span>}
+                  {!isAvailable && <span className="text-xs text-[#33402e]/20 ml-2">(bald)</span>}
                 </button>
               );
             })}
             {userRole === 'admin' && (
               <button 
                 onClick={() => { setCurrentPage('admin'); setMobileMenuOpen(false); }}
-                className="block w-full text-left py-2 text-white/90 hover:text-[#c9bb8e] text-sm font-light">
+                className="block w-full text-left py-2 text-[#33402e]/90 hover:text-[#c9bb8e] text-sm font-light">
                 ⚙️ Admin
               </button>
             )}
             <button 
               onClick={handleLogout}
-              className="block w-full text-left py-2 text-white/50 hover:text-white text-sm border-t border-white/10 pt-3 mt-3 font-light">
+              className="block w-full text-left py-2 text-[#33402e]/50 hover:text-[#33402e] text-sm border-t border-[#2a2f27]/10 pt-3 mt-3 font-light">
               Logout
             </button>
           </div>
@@ -549,7 +549,7 @@ export default function HochzeitsApp() {
         {currentPage === 'home' && (
           <div className="space-y-0">
             {/* Hero mit interaktivem Briefumschlag */}
-            <div className="relative h-screen overflow-hidden bg-gradient-to-b from-[#3a4238]/30 to-[#1c1f1a] flex items-center justify-center">
+            <div className="relative h-screen overflow-hidden bg-gradient-to-b from-[#dce6cf]/30 to-[#f7f4ea] flex items-center justify-center">
 
               {/* Geschlossener Umschlag - klickbar */}
               {!envelopeOpen && (
@@ -595,7 +595,7 @@ export default function HochzeitsApp() {
                       <span className="script-font" style={{ color: '#f3ede0', fontSize: '0.9rem' }}>B&T</span>
                     </div>
                   </div>
-                  <p className="mt-6 text-white/60 text-sm font-light animate-pulse tracking-widest uppercase">Zum Öffnen klicken</p>
+                  <p className="mt-6 text-[#33402e]/60 text-sm font-light animate-pulse tracking-widest uppercase">Zum Öffnen klicken</p>
                 </div>
               )}
 
@@ -655,7 +655,7 @@ export default function HochzeitsApp() {
                       </p>
                     </div>
                   </div>
-                  <p className="card-peeking mt-6 text-white/60 text-sm font-light animate-pulse tracking-widest uppercase">Karte antippen</p>
+                  <p className="card-peeking mt-6 text-[#33402e]/60 text-sm font-light animate-pulse tracking-widest uppercase">Karte antippen</p>
                 </div>
               )}
 
@@ -754,14 +754,14 @@ export default function HochzeitsApp() {
 
             {/* CTA Section */}
             {userRole && !envelopeOpen && (
-              <div className="bg-[#2a2f27]/40 backdrop-blur-xl px-4 py-12 border-t border-white/10">
+              <div className="bg-[#e9efe0]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto flex flex-col gap-4">
                   <button 
                     onClick={() => canAccessTab('rsvp') ? setCurrentPage('rsvp') : null}
                     className={`w-full border rounded-xl py-4 transition font-light ${
                       canAccessTab('rsvp')
                         ? 'bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] border-[#c9bb8e]/30 hover:border-[#c9bb8e]/50 text-white shadow-lg hover:shadow-[#4f5e4a]/30'
-                        : 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
+                        : 'bg-white/70 border-[#2a2f27]/10 text-[#33402e]/30 cursor-not-allowed'
                     }`}>
                     Zur Zusage {!canAccessTab('rsvp') && '(bald)'}
                   </button>
@@ -769,8 +769,8 @@ export default function HochzeitsApp() {
                     onClick={() => canAccessTab('fotos') ? setCurrentPage('fotos') : null}
                     className={`w-full border rounded-xl py-4 transition font-light ${
                       canAccessTab('fotos')
-                        ? 'bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] border-[#8a6a52]/30 hover:border-[#8a6a52]/50 text-white shadow-lg hover:shadow-[#705340]/20'
-                        : 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
+                        ? 'bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] border-[#8a6a52]/30 hover:border-[#8a6a52]/50 text-[#33402e] shadow-lg hover:shadow-[#705340]/20'
+                        : 'bg-white/70 border-[#2a2f27]/10 text-[#33402e]/30 cursor-not-allowed'
                     }`}>
                     Zur Fotogalerie {!canAccessTab('fotos') && '(bald)'}
                   </button>
@@ -780,16 +780,16 @@ export default function HochzeitsApp() {
 
             {/* Stats */}
             {userRole === 'admin' && !envelopeOpen && (
-              <div className="bg-[#2a2f27]/40 backdrop-blur-xl px-4 py-12 border-t border-white/10">
+              <div className="bg-[#e9efe0]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto grid grid-cols-3 gap-4">
                   {[
                     { label: 'Zusagen', value: attendingCount },
                     { label: 'Gäste', value: cloudGuests.length },
                     { label: 'Fragen', value: faqList.length }
                   ].map((stat, idx) => (
-                    <div key={idx} className="bg-white/5 border border-white/15 rounded-2xl p-6 text-center backdrop-blur-sm hover:bg-white/8 hover:border-[#c9bb8e]/30 transition shadow-lg">
+                    <div key={idx} className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-6 text-center backdrop-blur-sm hover:bg-white/75 hover:border-[#c9bb8e]/30 transition shadow-lg">
                       <p className="text-xs text-[#c9bb8e]/80 uppercase mb-2 font-light tracking-wider">{stat.label}</p>
-                      <p className="text-3xl font-light text-white/95">{stat.value}</p>
+                      <p className="text-3xl font-light text-[#33402e]/95">{stat.value}</p>
                     </div>
                   ))}
                 </div>
@@ -802,45 +802,45 @@ export default function HochzeitsApp() {
         {currentPage === 'timeline' && canAccessTab('timeline') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-8">
             <div className="flex justify-between items-center">
-              <h2 className="text-3xl font-light text-white/95 script-font" style={{ fontWeight: 400 }}>Ablauf</h2>
+              <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Ablauf</h2>
               {userRole === 'admin' && (
                 <div className="flex gap-2">
-                  <button onClick={() => { const newItem = { time: '', event: '', subItems: [] }; updateSiteContent({ timeline: [...siteContent.timeline, newItem] }); }} className="text-[#c9bb8e]/70 hover:text-[#d8cdb0]"><Plus size={20} /></button>
-                  <button onClick={() => setEditingSection(editingSection === 'timeline' ? null : 'timeline')} className="text-[#c9bb8e]/70 hover:text-[#d8cdb0]">{editingSection === 'timeline' ? <Save size={20} /> : <Edit2 size={20} />}</button>
+                  <button onClick={() => { const newItem = { time: '', event: '', subItems: [] }; updateSiteContent({ timeline: [...siteContent.timeline, newItem] }); }} className="text-[#c9bb8e]/70 hover:text-[#8a6a52]"><Plus size={20} /></button>
+                  <button onClick={() => setEditingSection(editingSection === 'timeline' ? null : 'timeline')} className="text-[#c9bb8e]/70 hover:text-[#8a6a52]">{editingSection === 'timeline' ? <Save size={20} /> : <Edit2 size={20} />}</button>
                 </div>
               )}
             </div>
 
             <div className="space-y-3">
               {siteContent.timeline.map((item, idx) => (
-                <div key={idx} className="bg-white/5 border border-white/15 rounded-2xl overflow-hidden backdrop-blur-sm hover:border-[#c9bb8e]/30 hover:bg-white/8 transition">
+                <div key={idx} className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl overflow-hidden backdrop-blur-sm hover:border-[#c9bb8e]/30 hover:bg-white/75 transition">
                   {editingSection === 'timeline' ? (
                     <div className="p-6 space-y-4">
                       <div className="flex gap-4">
-                        <input type="text" value={item.time} onChange={(e) => { const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, time: e.target.value} : i); updateSiteContent({ timeline: updated }); }} className="w-24 bg-white/10 border border-white/20 rounded-lg px-2 py-1 font-mono text-sm text-white backdrop-blur-sm" placeholder="Zeit" />
-                        <input type="text" value={item.event} onChange={(e) => { const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, event: e.target.value} : i); updateSiteContent({ timeline: updated }); }} className="flex-1 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm text-white backdrop-blur-sm" placeholder="Event" />
+                        <input type="text" value={item.time} onChange={(e) => { const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, time: e.target.value} : i); updateSiteContent({ timeline: updated }); }} className="w-24 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-2 py-1 font-mono text-sm text-[#33402e] backdrop-blur-sm" placeholder="Zeit" />
+                        <input type="text" value={item.event} onChange={(e) => { const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, event: e.target.value} : i); updateSiteContent({ timeline: updated }); }} className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-2 py-1 text-sm text-[#33402e] backdrop-blur-sm" placeholder="Event" />
                         <button onClick={() => { const updated = siteContent.timeline.filter((_, i2) => i2 !== idx); updateSiteContent({ timeline: updated }); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={18} /></button>
                       </div>
 
-                      <div className="ml-4 space-y-2 border-t border-white/15 pt-4">
+                      <div className="ml-4 space-y-2 border-t border-[#2a2f27]/15 pt-4">
                         <p className="text-xs text-[#c9bb8e]/70 uppercase font-light">Unterpunkte</p>
                         {item.subItems && item.subItems.map((sub, subIdx) => (
                           <div key={subIdx} className="flex gap-2">
-                            <input type="text" value={sub} onChange={(e) => { const newSubs = item.subItems.map((s, si) => si === subIdx ? e.target.value : s); const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, subItems: newSubs} : i); updateSiteContent({ timeline: updated }); }} className="flex-1 bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-sm text-white backdrop-blur-sm" placeholder="Unterpunkt" />
+                            <input type="text" value={sub} onChange={(e) => { const newSubs = item.subItems.map((s, si) => si === subIdx ? e.target.value : s); const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, subItems: newSubs} : i); updateSiteContent({ timeline: updated }); }} className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-2 py-1 text-sm text-[#33402e] backdrop-blur-sm" placeholder="Unterpunkt" />
                             <button onClick={() => { const newSubs = item.subItems.filter((_, si) => si !== subIdx); const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, subItems: newSubs} : i); updateSiteContent({ timeline: updated }); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={16} /></button>
                           </div>
                         ))}
-                        <button onClick={() => { const newSubs = [...(item.subItems || []), '']; const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, subItems: newSubs} : i); updateSiteContent({ timeline: updated }); }} className="text-[#c9bb8e]/60 hover:text-[#d8cdb0] text-sm flex items-center gap-1"><Plus size={14} /> Unterpunkt</button>
+                        <button onClick={() => { const newSubs = [...(item.subItems || []), '']; const updated = siteContent.timeline.map((i, i2) => i2 === idx ? {...i, subItems: newSubs} : i); updateSiteContent({ timeline: updated }); }} className="text-[#c9bb8e]/60 hover:text-[#8a6a52] text-sm flex items-center gap-1"><Plus size={14} /> Unterpunkt</button>
                       </div>
                     </div>
                   ) : (
                     <div onClick={() => item.subItems && item.subItems.length > 0 && setExpandedTimeline(expandedTimeline === idx ? null : idx)} className={`p-6 flex gap-6 ${item.subItems && item.subItems.length > 0 ? 'cursor-pointer' : 'cursor-default'}`}>
                       <p className="font-mono text-[#c9bb8e]/70 w-20">{item.time}</p>
                       <div className="flex-1">
-                        <p className="text-white/80 font-light">{item.event}</p>
+                        <p className="text-[#33402e]/80 font-light">{item.event}</p>
                         {item.subItems && item.subItems.length > 0 && expandedTimeline === idx && (
-                          <div className="mt-4 space-y-2 border-t border-white/15 pt-4">
-                            {item.subItems.map((sub, subIdx) => (<p key={subIdx} className="text-white/60 text-sm font-light ml-4">• {sub}</p>))}
+                          <div className="mt-4 space-y-2 border-t border-[#2a2f27]/15 pt-4">
+                            {item.subItems.map((sub, subIdx) => (<p key={subIdx} className="text-[#33402e]/60 text-sm font-light ml-4">• {sub}</p>))}
                           </div>
                         )}
                       </div>
@@ -856,31 +856,31 @@ export default function HochzeitsApp() {
         {/* RSVP */}
         {currentPage === 'rsvp' && canAccessTab('rsvp') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-white/95 script-font" style={{ fontWeight: 400 }}>Zusage</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Zusage</h2>
 
             {rsvpData.length > 0 && (
-              <div className="bg-white/5 border border-white/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
-                <h3 className="text-xl font-light text-white/90">Übersicht (anonym)</h3>
+              <div className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
+                <h3 className="text-xl font-light text-[#33402e]/90">Übersicht (anonym)</h3>
                 <div className="grid grid-cols-2 gap-6">
-                  <div className="bg-white/5 rounded-xl p-6 text-center border border-white/10 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-white/95">{attendingCount}</p></div>
-                  <div className="bg-white/5 rounded-xl p-6 text-center border border-white/10 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-white/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
-                  <div className="bg-white/5 rounded-xl p-6 text-center border border-white/10 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Erwachsene</p><p className="text-4xl font-light text-white/95">{totalAdults}</p></div>
-                  <div className="bg-white/5 rounded-xl p-6 text-center border border-white/10 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Kinder</p><p className="text-4xl font-light text-white/95">{totalChildren}</p></div>
+                  <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-[#33402e]/95">{attendingCount}</p></div>
+                  <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-[#33402e]/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
+                  <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Erwachsene</p><p className="text-4xl font-light text-[#33402e]/95">{totalAdults}</p></div>
+                  <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Kinder</p><p className="text-4xl font-light text-[#33402e]/95">{totalChildren}</p></div>
                 </div>
               </div>
             )}
 
             {userRole === 'admin' && (
-              <div className="bg-white/5 border border-white/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
-                <h3 className="text-xl font-light text-white/90">Gäste Details</h3>
+              <div className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
+                <h3 className="text-xl font-light text-[#33402e]/90">Gäste Details</h3>
                 <div className="space-y-3">
                   {cloudGuests.map(guest => {
                     const rsvp = rsvpData.find(r => r.guest_name === guest.guest_name);
                     return (
-                      <div key={guest.id} className="bg-white/5 rounded-xl p-4 border border-white/10 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition">
+                      <div key={guest.id} className="bg-white/70 rounded-xl p-4 border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition">
                         <div className="flex justify-between items-start">
-                          <div><p className="font-light text-white/90">{guest.guest_name}</p><p className="text-xs text-[#c9bb8e]/60 font-mono mt-1">{guest.password}</p></div>
-                          {rsvp ? (<div className="text-right"><span className={`text-sm font-light ${rsvp.attending ? 'text-green-400' : 'text-red-400'}`}>{rsvp.attending ? '✓ Zusage' : '✗ Absage'}</span>{rsvp.attending && <div className="text-xs text-white/60 mt-2"><p>{rsvp.adults} Erw.</p><p>{rsvp.children} Ki.</p></div>}</div>) : (<span className="text-sm text-[#f3ede0]/60 font-light">⏳ Ausstehend</span>)}
+                          <div><p className="font-light text-[#33402e]/90">{guest.guest_name}</p><p className="text-xs text-[#c9bb8e]/60 font-mono mt-1">{guest.password}</p></div>
+                          {rsvp ? (<div className="text-right"><span className={`text-sm font-light ${rsvp.attending ? 'text-green-400' : 'text-red-400'}`}>{rsvp.attending ? '✓ Zusage' : '✗ Absage'}</span>{rsvp.attending && <div className="text-xs text-[#33402e]/60 mt-2"><p>{rsvp.adults} Erw.</p><p>{rsvp.children} Ki.</p></div>}</div>) : (<span className="text-sm text-[#33402e]/60 font-light">⏳ Ausstehend</span>)}
                         </div>
                       </div>
                     );
@@ -891,8 +891,8 @@ export default function HochzeitsApp() {
 
             {!rsvpData.find(r => r.guest_name === userName) && userRole === 'guest' && (
               <form onSubmit={handleRsvp} className="space-y-8">
-                <div><p className="font-light text-white/80 mb-4">Kommst du?</p><div className="space-y-2">{[true, false].map(val => (<label key={val} className="flex items-center p-4 bg-white/5 rounded-xl cursor-pointer hover:bg-white/10 transition border border-white/15 hover:border-[#c9bb8e]/30"><input type="radio" checked={rsvpForm.attending === val} onChange={() => setRsvpForm({...rsvpForm, attending: val})} className="mr-3" /><span className="text-white/80 font-light">{val ? 'Ja, gerne' : 'Leider nein'}</span></label>))}</div></div>
-                {rsvpForm.attending && (<div className="grid grid-cols-2 gap-4">{[{label: 'Erwachsene', key: 'adults'}, {label: 'Kinder (0-14)', key: 'children'}].map(field => (<div key={field.key}><label className="block text-xs text-[#c9bb8e]/80 uppercase mb-2 font-light">{field.label}</label><input type="number" min={field.key === 'children' ? 0 : 1} value={rsvpForm[field.key]} onChange={(e) => setRsvpForm({...rsvpForm, [field.key]: parseInt(e.target.value)})} className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-white backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50" /></div>))}</div>)}
+                <div><p className="font-light text-[#33402e]/80 mb-4">Kommst du?</p><div className="space-y-2">{[true, false].map(val => (<label key={val} className="flex items-center p-4 bg-white/70 rounded-xl cursor-pointer hover:bg-white/80 transition border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30"><input type="radio" checked={rsvpForm.attending === val} onChange={() => setRsvpForm({...rsvpForm, attending: val})} className="mr-3" /><span className="text-[#33402e]/80 font-light">{val ? 'Ja, gerne' : 'Leider nein'}</span></label>))}</div></div>
+                {rsvpForm.attending && (<div className="grid grid-cols-2 gap-4">{[{label: 'Erwachsene', key: 'adults'}, {label: 'Kinder (0-14)', key: 'children'}].map(field => (<div key={field.key}><label className="block text-xs text-[#c9bb8e]/80 uppercase mb-2 font-light">{field.label}</label><input type="number" min={field.key === 'children' ? 0 : 1} value={rsvpForm[field.key]} onChange={(e) => setRsvpForm({...rsvpForm, [field.key]: parseInt(e.target.value)})} className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-[#33402e] backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50" /></div>))}</div>)}
                 <button type="submit" className="w-full bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] text-white border border-[#c9bb8e]/30 py-4 rounded-xl transition font-light shadow-lg hover:shadow-[#4f5e4a]/30 uppercase text-sm tracking-wider">Speichern</button>
               </form>
             )}
@@ -904,12 +904,12 @@ export default function HochzeitsApp() {
         {/* FAQ */}
         {currentPage === 'faq' && canAccessTab('faq') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-8">
-            <h2 className="text-3xl font-light text-white/95 script-font" style={{ fontWeight: 400 }}>FAQ</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>FAQ</h2>
 
-            <form onSubmit={handleAddFaq} className="bg-white/5 border border-white/15 rounded-2xl p-6 backdrop-blur-sm">
+            <form onSubmit={handleAddFaq} className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-6 backdrop-blur-sm">
               <p className="text-sm text-[#c9bb8e]/80 uppercase mb-4 font-light tracking-wider">Deine Frage</p>
               <div className="flex gap-2">
-                <input type="text" value={newFaqQuestion} onChange={(e) => setNewFaqQuestion(e.target.value)} placeholder="Frage stellen..." className="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+                <input type="text" value={newFaqQuestion} onChange={(e) => setNewFaqQuestion(e.target.value)} placeholder="Frage stellen..." className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
                 <button className="bg-gradient-to-r from-[#5b6b56] to-[#434f3f] hover:from-[#4f5e4a] hover:to-[#53604e] text-white px-6 py-3 rounded-lg transition shadow-lg"><Plus size={20} /></button>
               </div>
             </form>
@@ -918,9 +918,9 @@ export default function HochzeitsApp() {
               {faqList.map(faq => {
                 const canDelete = userRole === 'admin' || (userRole === 'guest' && faq.author === userName && faq.is_from_guest);
                 return (
-                  <div key={faq.id} className="bg-white/5 border border-white/15 rounded-2xl overflow-hidden backdrop-blur-sm hover:border-[#c9bb8e]/30 hover:bg-white/8 transition">
-                    <button onClick={() => setExpandedTimeline(expandedTimeline === faq.id ? null : faq.id)} className="w-full p-6 flex justify-between items-start cursor-pointer"><div className="text-left flex-1"><p className="font-light text-white/90">{faq.question}</p><p className="text-xs text-[#c9bb8e]/70 mt-2 font-light">{faq.is_from_guest ? 'Gast Frage' : 'Admin'}</p></div><div className="flex items-center gap-2">{canDelete && <button onClick={(e) => { e.stopPropagation(); handleDeleteFaq(faq.id); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={18} /></button>}<ChevronDown size={20} className={`text-[#c9bb8e]/40 transition ${expandedTimeline === faq.id ? 'rotate-180' : ''}`} /></div></button>
-                    {expandedTimeline === faq.id && (<div className="border-t border-white/15 p-6 space-y-4 bg-white/5">{userRole === 'admin' && !faq.answer ? (<textarea defaultValue={faq.answer} onBlur={(e) => updateFaqAnswer(faq.id, e.target.value)} placeholder="Antwort..." rows="3" className="w-full bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 backdrop-blur-sm" />) : (<div><p className="text-white/80 text-sm font-light mb-3">{faq.answer || 'Noch keine Antwort'}</p>{userRole === 'admin' && faq.answer && <button onClick={() => { const newAnswer = prompt('Bearbeiten:', faq.answer); if (newAnswer !== null) updateFaqAnswer(faq.id, newAnswer); }} className="text-[#c9bb8e]/70 hover:text-[#d8cdb0] text-sm font-light">✏️ Bearbeiten</button>}</div>)}</div>)}
+                  <div key={faq.id} className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl overflow-hidden backdrop-blur-sm hover:border-[#c9bb8e]/30 hover:bg-white/75 transition">
+                    <button onClick={() => setExpandedTimeline(expandedTimeline === faq.id ? null : faq.id)} className="w-full p-6 flex justify-between items-start cursor-pointer"><div className="text-left flex-1"><p className="font-light text-[#33402e]/90">{faq.question}</p><p className="text-xs text-[#c9bb8e]/70 mt-2 font-light">{faq.is_from_guest ? 'Gast Frage' : 'Admin'}</p></div><div className="flex items-center gap-2">{canDelete && <button onClick={(e) => { e.stopPropagation(); handleDeleteFaq(faq.id); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={18} /></button>}<ChevronDown size={20} className={`text-[#c9bb8e]/40 transition ${expandedTimeline === faq.id ? 'rotate-180' : ''}`} /></div></button>
+                    {expandedTimeline === faq.id && (<div className="border-t border-[#2a2f27]/15 p-6 space-y-4 bg-white/70">{userRole === 'admin' && !faq.answer ? (<textarea defaultValue={faq.answer} onBlur={(e) => updateFaqAnswer(faq.id, e.target.value)} placeholder="Antwort..." rows="3" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-3 py-2 text-sm text-[#33402e] placeholder-[#5b6b56]/40 backdrop-blur-sm" />) : (<div><p className="text-[#33402e]/80 text-sm font-light mb-3">{faq.answer || 'Noch keine Antwort'}</p>{userRole === 'admin' && faq.answer && <button onClick={() => { const newAnswer = prompt('Bearbeiten:', faq.answer); if (newAnswer !== null) updateFaqAnswer(faq.id, newAnswer); }} className="text-[#c9bb8e]/70 hover:text-[#8a6a52] text-sm font-light">✏️ Bearbeiten</button>}</div>)}</div>)}
                   </div>
                 );
               })}
@@ -931,26 +931,26 @@ export default function HochzeitsApp() {
         {/* FOTOS */}
         {currentPage === 'fotos' && canAccessTab('fotos') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-white/95 script-font" style={{ fontWeight: 400 }}>Fotogalerie</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Fotogalerie</h2>
 
             {userRole === 'admin' && (
-              <div className="bg-white/5 border border-white/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
-                <h3 className="text-xl font-light text-white/90">Google Drive Link</h3>
-                <input type="text" value={siteContent.googleDriveLink} onChange={(e) => updateSiteContent({ googleDriveLink: e.target.value })} placeholder="https://drive.google.com/..." className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm font-mono text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+              <div className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
+                <h3 className="text-xl font-light text-[#33402e]/90">Google Drive Link</h3>
+                <input type="text" value={siteContent.googleDriveLink} onChange={(e) => updateSiteContent({ googleDriveLink: e.target.value })} placeholder="https://drive.google.com/..." className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm font-mono text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
                 
-                <h3 className="text-xl font-light text-white/90 pt-4 border-t border-white/15">Anleitung für Gäste</h3>
-                <textarea value={siteContent.googleDriveUploadLink} onChange={(e) => updateSiteContent({ googleDriveUploadLink: e.target.value })} rows="4" placeholder="Wie laden Gäste Fotos hoch?" className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+                <h3 className="text-xl font-light text-[#33402e]/90 pt-4 border-t border-[#2a2f27]/15">Anleitung für Gäste</h3>
+                <textarea value={siteContent.googleDriveUploadLink} onChange={(e) => updateSiteContent({ googleDriveUploadLink: e.target.value })} rows="4" placeholder="Wie laden Gäste Fotos hoch?" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
               </div>
             )}
 
             {userRole !== 'admin' && (
               siteContent.googleDriveLink ? (
-                <div className="bg-white/5 border border-white/15 rounded-2xl p-8 space-y-6 text-center backdrop-blur-sm">
-                  {siteContent.googleDriveUploadLink && (<div className="bg-white/5 rounded-xl p-6 border border-white/10"><h3 className="text-lg font-light text-white/90 mb-4">Fotos hochladen</h3><p className="text-white/70 text-sm font-light whitespace-pre-line">{siteContent.googleDriveUploadLink}</p></div>)}
-                  <a href={siteContent.googleDriveLink} target="_blank" rel="noopener noreferrer" className="inline-block bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] text-white border border-[#8a6a52]/30 px-12 py-4 rounded-lg transition font-light shadow-lg hover:shadow-[#705340]/20">Zur Galerie →</a>
+                <div className="bg-white/70 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 text-center backdrop-blur-sm">
+                  {siteContent.googleDriveUploadLink && (<div className="bg-white/70 rounded-xl p-6 border border-[#2a2f27]/10"><h3 className="text-lg font-light text-[#33402e]/90 mb-4">Fotos hochladen</h3><p className="text-[#33402e]/70 text-sm font-light whitespace-pre-line">{siteContent.googleDriveUploadLink}</p></div>)}
+                  <a href={siteContent.googleDriveLink} target="_blank" rel="noopener noreferrer" className="inline-block bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] text-[#33402e] border border-[#8a6a52]/30 px-12 py-4 rounded-lg transition font-light shadow-lg hover:shadow-[#705340]/20">Zur Galerie →</a>
                 </div>
               ) : (
-                <div className="text-center py-12"><p className="text-white/40 font-light">Admin: Link hinzufügen</p></div>
+                <div className="text-center py-12"><p className="text-[#33402e]/40 font-light">Admin: Link hinzufügen</p></div>
               )
             )}
           </div>
@@ -959,23 +959,23 @@ export default function HochzeitsApp() {
         {/* ADMIN */}
         {currentPage === 'admin' && userRole === 'admin' && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-white/95 script-font" style={{ fontWeight: 400 }}>Admin</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Admin</h2>
 
-            <div className="flex gap-4 border-b border-white/15 flex-wrap">
-              {['guests', 'overview', 'freigabe', 'einstellungen'].map(tab => (<button key={tab} onClick={() => setAdminTab(tab)} className={`py-3 px-4 font-light text-sm transition ${adminTab === tab ? 'text-[#c9bb8e] border-b border-[#c9bb8e]' : 'text-white/50 hover:text-white/70'}`}>{tab === 'guests' ? 'Gäste' : tab === 'overview' ? 'Übersicht' : tab === 'freigabe' ? 'Reiter' : 'Einst.'}</button>))}
+            <div className="flex gap-4 border-b border-[#2a2f27]/15 flex-wrap">
+              {['guests', 'overview', 'freigabe', 'einstellungen'].map(tab => (<button key={tab} onClick={() => setAdminTab(tab)} className={`py-3 px-4 font-light text-sm transition ${adminTab === tab ? 'text-[#c9bb8e] border-b border-[#c9bb8e]' : 'text-[#33402e]/50 hover:text-[#33402e]/70'}`}>{tab === 'guests' ? 'Gäste' : tab === 'overview' ? 'Übersicht' : tab === 'freigabe' ? 'Reiter' : 'Einst.'}</button>))}
             </div>
 
             {adminTab === 'guests' && (
               <div className="space-y-6">
                 <form onSubmit={handleAddGuest} className="flex gap-2 flex-wrap">
-                  <input type="text" value={newGuestData.name} onChange={(e) => setNewGuestData({...newGuestData, name: e.target.value})} placeholder="Name" className="flex-1 min-w-32 bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" required />
-                  <input type="text" value={newGuestData.password} onChange={(e) => setNewGuestData({...newGuestData, password: e.target.value})} placeholder="Passwort" className="flex-1 min-w-32 bg-white/10 border border-white/20 rounded-lg px-4 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" required />
+                  <input type="text" value={newGuestData.name} onChange={(e) => setNewGuestData({...newGuestData, name: e.target.value})} placeholder="Name" className="flex-1 min-w-32 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-2 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" required />
+                  <input type="text" value={newGuestData.password} onChange={(e) => setNewGuestData({...newGuestData, password: e.target.value})} placeholder="Passwort" className="flex-1 min-w-32 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-2 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" required />
                   <button type="submit" className="bg-gradient-to-r from-[#5b6b56] to-[#434f3f] hover:from-[#4f5e4a] hover:to-[#53604e] text-white px-4 py-2 rounded-lg transition"><Plus size={18} /></button>
                 </form>
 
                 <div className="space-y-2">
                   {cloudGuests.map(guest => (
-                    <div key={guest.id}>{editingGuestId === guest.id ? (<div className="flex gap-2 p-3 bg-white/5 border border-white/15 rounded-lg"><input type="text" value={editingGuestData.name} onChange={(e) => setEditingGuestData({...editingGuestData, name: e.target.value})} className="flex-1 bg-white/10 border border-white/20 rounded px-2 py-1 text-sm text-white backdrop-blur-sm" /><input type="text" value={editingGuestData.password} onChange={(e) => setEditingGuestData({...editingGuestData, password: e.target.value})} className="flex-1 bg-white/10 border border-white/20 rounded px-2 py-1 text-sm text-white backdrop-blur-sm" /><button onClick={() => handleUpdateGuest(guest.id)} className="text-[#c9bb8e]/70 hover:text-[#d8cdb0]"><Save size={16} /></button><button onClick={() => setEditingGuestId(null)} className="text-red-400/70 hover:text-red-300"><X size={16} /></button></div>) : (<div className="flex items-center justify-between p-3 bg-white/5 border border-white/15 rounded-lg text-sm hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><div><p className="text-white/90">{guest.guest_name}</p><p className="text-[#c9bb8e]/60 font-mono text-xs">{guest.password}</p></div><div className="flex gap-2"><button onClick={() => { setEditingGuestId(guest.id); setEditingGuestData({name: guest.guest_name, password: guest.password}); }} className="text-[#c9bb8e]/70 hover:text-[#d8cdb0]"><Edit2 size={16} /></button><button onClick={() => { navigator.clipboard.writeText(guest.password); alert('✓ Passwort kopiert!'); }} className="text-white/50 hover:text-white"><Copy size={16} /></button><button onClick={() => handleDeleteGuest(guest.id)} className="text-red-400/70 hover:text-red-300"><Trash2 size={16} /></button></div></div>)}</div>
+                    <div key={guest.id}>{editingGuestId === guest.id ? (<div className="flex gap-2 p-3 bg-white/70 border border-[#2a2f27]/15 rounded-lg"><input type="text" value={editingGuestData.name} onChange={(e) => setEditingGuestData({...editingGuestData, name: e.target.value})} className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded px-2 py-1 text-sm text-[#33402e] backdrop-blur-sm" /><input type="text" value={editingGuestData.password} onChange={(e) => setEditingGuestData({...editingGuestData, password: e.target.value})} className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded px-2 py-1 text-sm text-[#33402e] backdrop-blur-sm" /><button onClick={() => handleUpdateGuest(guest.id)} className="text-[#c9bb8e]/70 hover:text-[#8a6a52]"><Save size={16} /></button><button onClick={() => setEditingGuestId(null)} className="text-red-400/70 hover:text-red-300"><X size={16} /></button></div>) : (<div className="flex items-center justify-between p-3 bg-white/70 border border-[#2a2f27]/15 rounded-lg text-sm hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><div><p className="text-[#33402e]/90">{guest.guest_name}</p><p className="text-[#c9bb8e]/60 font-mono text-xs">{guest.password}</p></div><div className="flex gap-2"><button onClick={() => { setEditingGuestId(guest.id); setEditingGuestData({name: guest.guest_name, password: guest.password}); }} className="text-[#c9bb8e]/70 hover:text-[#8a6a52]"><Edit2 size={16} /></button><button onClick={() => { navigator.clipboard.writeText(guest.password); alert('✓ Passwort kopiert!'); }} className="text-[#33402e]/50 hover:text-[#33402e]"><Copy size={16} /></button><button onClick={() => handleDeleteGuest(guest.id)} className="text-red-400/70 hover:text-red-300"><Trash2 size={16} /></button></div></div>)}</div>
                   ))}
                 </div>
               </div>
@@ -983,26 +983,26 @@ export default function HochzeitsApp() {
 
             {adminTab === 'overview' && (
               <div className="grid grid-cols-2 gap-6">
-                <div className="bg-white/5 rounded-xl p-6 text-center border border-white/15 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-white/95">{attendingCount}</p></div>
-                <div className="bg-white/5 rounded-xl p-6 text-center border border-white/15 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-white/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
-                <div className="bg-white/5 rounded-xl p-6 text-center border border-white/15 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Erw.</p><p className="text-4xl font-light text-white/95">{totalAdults}</p></div>
-                <div className="bg-white/5 rounded-xl p-6 text-center border border-white/15 hover:border-[#c9bb8e]/30 hover:bg-white/8 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Ki.</p><p className="text-4xl font-light text-white/95">{totalChildren}</p></div>
+                <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-[#33402e]/95">{attendingCount}</p></div>
+                <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-[#33402e]/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
+                <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Erw.</p><p className="text-4xl font-light text-[#33402e]/95">{totalAdults}</p></div>
+                <div className="bg-white/70 rounded-xl p-6 text-center border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30 hover:bg-white/75 transition"><p className="text-sm text-[#c9bb8e]/80 uppercase mb-2 font-light">Ki.</p><p className="text-4xl font-light text-[#33402e]/95">{totalChildren}</p></div>
               </div>
             )}
 
             {adminTab === 'freigabe' && (
               <div className="space-y-3">
-                {['timeline', 'rsvp', 'faq', 'fotos'].map(tab => (<button key={tab} onClick={() => toggleTabAvailability(tab)} className={`w-full p-4 rounded-xl border font-light text-left transition ${siteContent.tabAvailability[tab] ? 'bg-white/5 border-[#c9bb8e]/30 hover:bg-white/10 text-white/90' : 'bg-white/5 border-white/10 text-white/50'}`}><div className="flex items-center justify-between"><span>{tab === 'timeline' ? '⏰' : tab === 'rsvp' ? '💌' : tab === 'faq' ? '❓' : '📸'} {tab}</span><span className="text-xs">{siteContent.tabAvailability[tab] ? '✓' : '🔒'}</span></div></button>))}
+                {['timeline', 'rsvp', 'faq', 'fotos'].map(tab => (<button key={tab} onClick={() => toggleTabAvailability(tab)} className={`w-full p-4 rounded-xl border font-light text-left transition ${siteContent.tabAvailability[tab] ? 'bg-white/70 border-[#c9bb8e]/30 hover:bg-white/80 text-[#33402e]/90' : 'bg-white/70 border-[#2a2f27]/10 text-[#33402e]/50'}`}><div className="flex items-center justify-between"><span>{tab === 'timeline' ? '⏰' : tab === 'rsvp' ? '💌' : tab === 'faq' ? '❓' : '📸'} {tab}</span><span className="text-xs">{siteContent.tabAvailability[tab] ? '✓' : '🔒'}</span></div></button>))}
               </div>
             )}
 
             {adminTab === 'einstellungen' && (
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <h3 className="text-lg font-light text-white/90">Admin Passwort ändern</h3>
+                  <h3 className="text-lg font-light text-[#33402e]/90">Admin Passwort ändern</h3>
                   <div className="space-y-3">
-                    <input type="password" placeholder="Aktuelles Passwort" id="currentPw" className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
-                    <input type="password" placeholder="Neues Passwort" id="newPw" className="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+                    <input type="password" placeholder="Aktuelles Passwort" id="currentPw" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+                    <input type="password" placeholder="Neues Passwort" id="newPw" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
                     <button onClick={() => { 
                       const currentPw = document.getElementById('currentPw').value; 
                       const newPw = document.getElementById('newPw').value; 
@@ -1017,7 +1017,7 @@ export default function HochzeitsApp() {
                       Speichern
                     </button>
                   </div>
-                  <p className="text-xs text-white/50 italic">✓ Gespeichert in Cloud - gültig überall sofort</p>
+                  <p className="text-xs text-[#33402e]/50 italic">✓ Gespeichert in Cloud - gültig überall sofort</p>
                 </div>
               </div>
             )}
@@ -1025,7 +1025,7 @@ export default function HochzeitsApp() {
         )}
       </div>
 
-      <footer className="relative z-10 bg-[#2a2f27]/30 border-t border-white/10 py-8 text-center text-white/40 text-xs font-light mt-20 backdrop-blur">
+      <footer className="relative z-10 bg-[#e9efe0]/30 border-t border-[#2a2f27]/10 py-8 text-center text-[#33402e]/40 text-xs font-light mt-20 backdrop-blur">
         <p>Hochzeitswebseite • Alle Daten sicher</p>
       </footer>
     </div>
