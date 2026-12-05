@@ -63,6 +63,8 @@ export default function HochzeitsApp() {
           description: contentData.description,
           rsvpDeadline: contentData.rsvp_deadline,
           heroImage: contentData.hero_image,
+          heroImagePosX: contentData.hero_image_pos_x ?? 50,
+          heroImagePosY: contentData.hero_image_pos_y ?? 50,
           timeline: contentData.timeline || [],
           googleDriveLink: contentData.google_drive_link,
           googleDriveUploadLink: contentData.google_drive_upload_link,
@@ -103,6 +105,8 @@ export default function HochzeitsApp() {
         description: newContent.description,
         rsvp_deadline: newContent.rsvpDeadline,
         hero_image: newContent.heroImage,
+        hero_image_pos_x: newContent.heroImagePosX,
+        hero_image_pos_y: newContent.heroImagePosY,
         timeline: newContent.timeline,
         google_drive_link: newContent.googleDriveLink,
         google_drive_upload_link: newContent.googleDriveUploadLink,
@@ -377,9 +381,9 @@ export default function HochzeitsApp() {
         <style>{styles}</style>
 
         {siteContent.heroImage && (
-          <div 
-            className="absolute inset-0 bg-cover bg-center opacity-25"
-            style={{ backgroundImage: `url(${siteContent.heroImage})` }}
+          <div
+            className="absolute inset-0 bg-cover opacity-25"
+            style={{ backgroundImage: `url(${siteContent.heroImage})`, backgroundPosition: `${siteContent.heroImagePosX ?? 50}% ${siteContent.heroImagePosY ?? 50}%` }}
           >
             <div className="absolute inset-0 bg-gradient-to-t from-[#8f9d8d] via-[#8f9d8d]/70 to-transparent" />
           </div>
@@ -472,10 +476,13 @@ export default function HochzeitsApp() {
     <div className="min-h-screen bg-gradient-to-br from-[#b7c6ae] via-[#8f9d8d] to-[#b7c6ae] relative" style={{ fontFamily: "'Jost', sans-serif" }}>
       <style>{styles}</style>
 
-      <div className={`fixed inset-0 bg-cover bg-center z-0 pointer-events-none transition-all duration-500 ${
+      <div className={`fixed inset-0 bg-cover z-0 pointer-events-none transition-all duration-500 ${
         currentPage === 'home' && !envelopeOpen ? 'opacity-30 blur-0' : 'opacity-25 blur-md'
       }`}
-        style={{ backgroundImage: siteContent.heroImage ? `url(${siteContent.heroImage})` : 'none' }}
+        style={{
+          backgroundImage: siteContent.heroImage ? `url(${siteContent.heroImage})` : 'none',
+          backgroundPosition: `${siteContent.heroImagePosX ?? 50}% ${siteContent.heroImagePosY ?? 50}%`,
+        }}
       />
 
       {(currentPage !== 'home' || envelopeOpen) && (
@@ -563,7 +570,7 @@ export default function HochzeitsApp() {
                 >
                   <div
                     style={{
-                      width: 280, height: 280, position: 'relative', margin: '0 auto',
+                      width: 'min(82vw, 460px)', height: 'min(82vw, 460px)', position: 'relative', margin: '0 auto',
                       transition: 'transform 0.3s ease', borderRadius: 18, overflow: 'hidden',
                       boxShadow: '0 22px 40px rgba(0,0,0,0.38)',
                     }}
@@ -581,7 +588,7 @@ export default function HochzeitsApp() {
                 <div
                   className="card-opening relative z-20 w-full mx-4"
                   style={{
-                    maxWidth: '300px',
+                    maxWidth: 'min(92vw, 520px)',
                     boxShadow: '0 20px 45px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
                     transform: 'rotate(-1deg)',
                     borderRadius: '4px',
@@ -616,49 +623,49 @@ export default function HochzeitsApp() {
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <p style={{ fontSize: '0.5rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}>
+                        <p style={{ fontSize: 'clamp(0.5rem, 1.8vw, 0.75rem)', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}>
                           Together with their families
                         </p>
 
                         <div className="space-y-0">
-                          <h1 className="script-font" style={{ fontSize: '1.6rem', color: '#5a3a20', lineHeight: 1.1 }}>
+                          <h1 className="script-font" style={{ fontSize: 'clamp(1.6rem, 6vw, 2.4rem)', color: '#5a3a20', lineHeight: 1.1 }}>
                             {siteContent.coupleNames.split(' & ')[0]}
                           </h1>
-                          <p style={{ fontSize: '0.55rem', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>and</p>
-                          <h1 className="script-font" style={{ fontSize: '1.6rem', color: '#5a3a20', lineHeight: 1.1 }}>
+                          <p style={{ fontSize: 'clamp(0.55rem, 2vw, 0.85rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>and</p>
+                          <h1 className="script-font" style={{ fontSize: 'clamp(1.6rem, 6vw, 2.4rem)', color: '#5a3a20', lineHeight: 1.1 }}>
                             {siteContent.coupleNames.split(' & ')[1]}
                           </h1>
                         </div>
 
-                        <p style={{ fontSize: '0.5rem', color: '#6a4a28', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.4, maxWidth: '90%', margin: '0 auto' }}>
+                        <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#6a4a28', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.4, maxWidth: '90%', margin: '0 auto' }}>
                           {siteContent.description}
                         </p>
 
                         <div className="pt-2">
-                          <p style={{ fontSize: '0.7rem', color: '#4a2e18', fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
+                          <p style={{ fontSize: 'clamp(0.7rem, 2.6vw, 1.1rem)', color: '#4a2e18', fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
                             {siteContent.weddingDate}
                           </p>
-                          <p style={{ fontSize: '0.5rem', color: '#6a4a28', fontFamily: 'Georgia, serif' }}>
+                          <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#6a4a28', fontFamily: 'Georgia, serif' }}>
                             {siteContent.weddingTime}
                           </p>
                         </div>
 
                         <div>
-                          <p style={{ fontSize: '0.65rem', color: '#4a2e18', fontFamily: 'Georgia, serif' }}>
+                          <p style={{ fontSize: 'clamp(0.65rem, 2.4vw, 1rem)', color: '#4a2e18', fontFamily: 'Georgia, serif' }}>
                             {siteContent.venue}
                           </p>
-                          <p style={{ fontSize: '0.5rem', color: '#7a5a38', fontFamily: 'Georgia, serif' }}>
+                          <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#7a5a38', fontFamily: 'Georgia, serif' }}>
                             {siteContent.address}
                           </p>
                         </div>
 
-                        <p style={{ fontSize: '0.45rem', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic', paddingTop: '0.1rem' }}>
+                        <p style={{ fontSize: 'clamp(0.45rem, 1.8vw, 0.7rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic', paddingTop: '0.1rem' }}>
                           RSVP until {siteContent.rsvpDeadline}
                         </p>
 
                         <button
                           onClick={() => { setEnvelopeOpen(false); setCardOpen(false); }}
-                          style={{ fontSize: '0.5rem', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}
+                          style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}
                           className="hover:opacity-70 transition pt-1">
                           ← Schließen
                         </button>
@@ -682,15 +689,6 @@ export default function HochzeitsApp() {
                         : 'bg-white/90 border-[#2a2f27]/10 text-[#33402e]/60 cursor-not-allowed'
                     }`}>
                     Zur Zusage {!canAccessTab('rsvp') && '(bald)'}
-                  </button>
-                  <button 
-                    onClick={() => canAccessTab('fotos') ? setCurrentPage('fotos') : null}
-                    className={`w-full border rounded-xl py-4 transition font-light ${
-                      canAccessTab('fotos')
-                        ? 'bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] border-[#8a6a52]/30 hover:border-[#8a6a52]/50 text-[#33402e] shadow-lg hover:shadow-[#705340]/20'
-                        : 'bg-white/90 border-[#2a2f27]/10 text-[#33402e]/60 cursor-not-allowed'
-                    }`}>
-                    Zur Fotogalerie {!canAccessTab('fotos') && '(bald)'}
                   </button>
                 </div>
               </div>
@@ -934,6 +932,52 @@ export default function HochzeitsApp() {
                       Speichern
                     </button>
                   </div>
+                  <p className="text-xs text-[#33402e]/75 italic">✓ Gespeichert in Cloud - gültig überall sofort</p>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-lg font-light text-[#33402e]/90">Hintergrundbild (Startseite)</h3>
+                  {siteContent.heroImage && (
+                    <img
+                      src={siteContent.heroImage}
+                      alt="Aktuelles Hintergrundbild"
+                      className="w-full h-40 rounded-lg border border-[#2a2f27]/15 shadow-sm"
+                      style={{ objectFit: 'cover', objectPosition: `${siteContent.heroImagePosX ?? 50}% ${siteContent.heroImagePosY ?? 50}%` }}
+                    />
+                  )}
+                  <label className="block w-full text-center bg-gradient-to-r from-[#5b6b56] to-[#434f3f] hover:from-[#4f5e4a] hover:to-[#53604e] text-white py-3 rounded-lg transition font-light shadow-lg cursor-pointer">
+                    Neues Bild hochladen
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                  </label>
+                  {siteContent.heroImage && (
+                    <>
+                      <div className="space-y-2">
+                        <label className="text-xs text-[#33402e]/75 font-light flex justify-between">
+                          <span>Horizontal verschieben</span><span>{siteContent.heroImagePosX ?? 50}%</span>
+                        </label>
+                        <input
+                          type="range" min="0" max="100"
+                          value={siteContent.heroImagePosX ?? 50}
+                          onChange={(e) => updateSiteContent({ heroImagePosX: Number(e.target.value) })}
+                          className="w-full accent-[#5b6b56]"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs text-[#33402e]/75 font-light flex justify-between">
+                          <span>Vertikal verschieben</span><span>{siteContent.heroImagePosY ?? 50}%</span>
+                        </label>
+                        <input
+                          type="range" min="0" max="100"
+                          value={siteContent.heroImagePosY ?? 50}
+                          onChange={(e) => updateSiteContent({ heroImagePosY: Number(e.target.value) })}
+                          className="w-full accent-[#5b6b56]"
+                        />
+                      </div>
+                      <button onClick={() => updateSiteContent({ heroImage: null, heroImagePosX: 50, heroImagePosY: 50 })} className="w-full bg-white/90 border border-[#2a2f27]/15 hover:bg-white/80 text-[#33402e]/80 py-3 rounded-lg transition font-light">
+                        Bild entfernen (nur Farbverlauf anzeigen)
+                      </button>
+                    </>
+                  )}
                   <p className="text-xs text-[#33402e]/75 italic">✓ Gespeichert in Cloud - gültig überall sofort</p>
                 </div>
               </div>
