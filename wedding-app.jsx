@@ -304,10 +304,10 @@ export default function HochzeitsApp() {
   const getPageTitle = () => {
     switch(currentPage) {
       case 'timeline': return 'Ablauf';
-      case 'rsvp': return 'Zusage';
+      case 'rsvp': return 'Zu- und Absagen';
       case 'faq': return 'FAQ';
       case 'fotos': return 'Fotogalerie';
-      default: return 'Home';
+      default: return 'Einladung';
     }
   };
 
@@ -503,7 +503,7 @@ export default function HochzeitsApp() {
 
         {mobileMenuOpen && (
           <div className="bg-[#8f9d8d]/80 backdrop-blur-2xl border-t border-[#2a2f27]/10 p-4 space-y-3">
-            {['home', 'timeline', 'rsvp', 'faq', 'fotos'].map(page => {
+            {['home', 'rsvp', 'timeline', 'fotos', 'faq'].map(page => {
               const isAvailable = page === 'home' || canAccessTab(page);
               
               return (
@@ -524,7 +524,7 @@ export default function HochzeitsApp() {
                   }`}>
                   <span className="inline-flex items-center gap-2">
                     {page === 'home' ? <Home size={15} strokeWidth={1.5} /> : page === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : page === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : page === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />}
-                    {page === 'home' ? 'Home' : page === 'timeline' ? 'Ablauf' : page === 'rsvp' ? 'RSVP' : page === 'faq' ? 'FAQ' : 'Fotos'}
+                    {page === 'home' ? 'Einladung' : page === 'timeline' ? 'Ablauf' : page === 'rsvp' ? 'RSVP' : page === 'faq' ? 'FAQ' : 'Fotos'}
                   </span>
                   {!isAvailable && <span className="text-xs text-[#33402e]/55 ml-2">(bald)</span>}
                 </button>
@@ -554,111 +554,25 @@ export default function HochzeitsApp() {
             {/* Hero mit interaktivem Briefumschlag */}
             <div className="relative h-screen overflow-hidden bg-gradient-to-b from-[#76897a]/30 to-[#b7c6ae] flex items-center justify-center">
 
-              {/* Geschlossener Umschlag - klickbar */}
+              {/* Geschlossener Umschlag - klickbar, echtes Bild statt Vektor-Grafik */}
               {!envelopeOpen && (
                 <div
-                  onClick={() => setEnvelopeOpen(true)}
+                  onClick={() => { setEnvelopeOpen(true); setCardOpen(true); }}
                   className="cursor-pointer text-center"
                   style={{ animation: 'fadeIn 1.5s ease-in-out' }}
                 >
-                  <div style={{ width: 300, height: 205, position: 'relative', margin: '0 auto', perspective: '1000px' }}>
-                    {/* Umschlag-Körper */}
-                    <div style={{
-                      position: 'absolute', inset: 0,
-                      background: '#f3ede0',
-                      border: '1px solid rgba(138,106,82,0.35)',
-                      borderRadius: 6,
-                      boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
-                      transition: 'transform 0.3s ease, box-shadow 0.3s ease',
+                  <div
+                    style={{
+                      width: 280, height: 280, position: 'relative', margin: '0 auto',
+                      transition: 'transform 0.3s ease', borderRadius: 18, overflow: 'hidden',
+                      boxShadow: '0 22px 40px rgba(0,0,0,0.38)',
                     }}
-                      onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.03)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
-                    />
-                    {/* seitliche Laschen-Andeutung */}
-                    <div style={{
-                      position: 'absolute', inset: 0, borderRadius: 6, overflow: 'hidden', pointerEvents: 'none',
-                      background: 'linear-gradient(115deg, rgba(201,187,142,0.25) 0%, transparent 35%), linear-gradient(245deg, rgba(201,187,142,0.25) 0%, transparent 35%)'
-                    }} />
-                    {/* Deckel (Dreieck) */}
-                    <div style={{
-                      position: 'absolute', top: 0, left: 0, right: 0, height: '58%',
-                      background: '#e8ddc8',
-                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                      borderBottom: '1px solid rgba(138,106,82,0.3)',
-                    }} />
-                    {/* Siegel */}
-                    <div style={{
-                      position: 'absolute', top: '38%', left: '50%', transform: 'translate(-50%,-50%)',
-                      width: 46, height: 46, borderRadius: '50%',
-                      background: 'linear-gradient(135deg,#8a6a52,#705340)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-                      border: '2px solid rgba(243,237,224,0.5)',
-                    }}>
-                      <span className="script-font" style={{ color: '#f3ede0', fontSize: '0.9rem' }}>B&T</span>
-                    </div>
+                    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.03)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+                  >
+                    <img src="/umschlag-siegel.jpg" alt="Umschlag mit Wachssiegel" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   </div>
                   <p className="mt-6 text-[#33402e]/90 text-sm font-light animate-pulse tracking-widest uppercase">Zum Öffnen klicken</p>
-                </div>
-              )}
-
-              {/* Geöffneter Umschlag: Notiz mit Hundefoto + Karte lugt heraus */}
-              {envelopeOpen && !cardOpen && (
-                <div className="text-center">
-                  <div style={{ width: 300, height: 300, position: 'relative', margin: '0 auto' }}>
-
-                    {/* Umschlag-Körper (Tasche) */}
-                    <div style={{
-                      position: 'absolute', left: 0, right: 0, bottom: 0, height: 170,
-                      background: '#f3ede0',
-                      border: '1px solid rgba(138,106,82,0.35)',
-                      borderRadius: '0 0 6px 6px',
-                      boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
-                      zIndex: 1,
-                    }} />
-
-                    {/* Karte, die aus dem Umschlag herausschaut - nur ein Stück sichtbar, klickbar */}
-                    <div
-                      onClick={() => setCardOpen(true)}
-                      className="card-peeking"
-                      style={{
-                        position: 'absolute', left: '50%', top: 88, width: 160, height: 70,
-                        transform: 'translateX(-50%) rotate(-2deg)',
-                        cursor: 'pointer', zIndex: 2,
-                        borderRadius: '3px', overflow: 'hidden',
-                        boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
-                        border: '1px solid rgba(138,106,82,0.25)',
-                      }}
-                    >
-                      <img src="/einladung-hintergrund.jpg" alt="Einladungskarte" style={{ width: '100%', height: 190, objectFit: 'cover', objectPosition: 'top' }} />
-                    </div>
-
-                    {/* Notiz (Deckel-Innenseite) mit Hundefoto - oben, überlappt die Karte etwas */}
-                    <div className="fade-in" style={{
-                      position: 'absolute', left: '50%', top: 0, width: 220,
-                      transform: 'translateX(-50%) rotate(-2deg)',
-                      background: '#fbf8f1',
-                      border: '1px solid rgba(138,106,82,0.3)',
-                      borderRadius: 12,
-                      boxShadow: '0 15px 35px rgba(0,0,0,0.4)',
-                      padding: '14px 12px 12px',
-                      zIndex: 3,
-                    }}>
-                      <img
-                        src="/hund-umschlag.jpg"
-                        alt="Unser Hund"
-                        style={{
-                          width: 72, height: 72, objectFit: 'cover', borderRadius: '50%',
-                          boxShadow: '0 4px 10px rgba(0,0,0,0.25)', border: '2px solid rgba(243,237,224,0.8)',
-                          display: 'block', margin: '0 auto',
-                        }}
-                      />
-                      <p className="script-font" style={{ color: '#5a3a20', fontSize: '0.85rem', marginTop: 8, lineHeight: 1.25 }}>
-                        "Meine Menschen heiraten!" 🐾
-                      </p>
-                    </div>
-                  </div>
-                  <p className="card-peeking mt-6 text-[#33402e]/85 text-sm font-light animate-pulse tracking-widest uppercase">Karte antippen</p>
                 </div>
               )}
 
@@ -756,7 +670,7 @@ export default function HochzeitsApp() {
             </div>
 
             {/* CTA Section */}
-            {userRole && !envelopeOpen && (
+            {userRole && cardOpen && (
               <div className="bg-[#8f9d8d]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto flex flex-col gap-4">
                   <button 
@@ -782,7 +696,7 @@ export default function HochzeitsApp() {
             )}
 
             {/* Stats */}
-            {userRole === 'admin' && !envelopeOpen && (
+            {userRole === 'admin' && cardOpen && (
               <div className="bg-[#8f9d8d]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto grid grid-cols-3 gap-4">
                   {[
@@ -859,11 +773,10 @@ export default function HochzeitsApp() {
         {/* RSVP */}
         {currentPage === 'rsvp' && canAccessTab('rsvp') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Zusage</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Zu- und Absagen</h2>
 
             {rsvpData.length > 0 && (
               <div className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm shadow-sm">
-                <h3 className="text-xl font-light text-[#33402e]/90">Übersicht (anonym)</h3>
                 <div className="grid grid-cols-2 gap-6">
                   <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-[#33402e]/95">{attendingCount}</p></div>
                   <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-[#33402e]/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
