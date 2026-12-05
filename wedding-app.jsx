@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, LogOut, Edit2, Save, Plus, Trash2, Copy, ChevronDown, Lock, Settings } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 
-// ===== SUPABASE CONFIG (DIREKT HIER!) =====
+// ===== SUPABASE CONFIG =====
 const SUPABASE_URL = 'https://qlqgqwmprrjvdwovrwix.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_JfOaxa3q1VtN7Febzqru0Q_dtL34Xmh';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -17,13 +17,16 @@ export default function HochzeitsApp() {
   const [expandedTimeline, setExpandedTimeline] = useState(null);
   const [adminTab, setAdminTab] = useState('guests');
   const [loading, setLoading] = useState(true);
+  const [leafOpen, setLeafOpen] = useState(false); // Blatt-Status
 
-  // CLOUD: Aus Supabase laden
+  // Nur Admin-Passwort lokal
+  const [adminPasswordDisplay, setAdminPasswordDisplay] = useState('');
+
+  // Cloud: Aus Supabase laden
   const [siteContent, setSiteContent] = useState(null);
-  const [adminPasswordDisplay, setAdminPasswordDisplay] = useState(''); // nur für UI
+  const [cloudGuests, setCloudGuests] = useState([]);
   const [rsvpData, setRsvpData] = useState([]);
   const [faqList, setFaqList] = useState([]);
-  const [cloudGuests, setCloudGuests] = useState([]);
 
   // UI State
   const [loginData, setLoginData] = useState({ name: '', code: '' });
@@ -43,7 +46,6 @@ export default function HochzeitsApp() {
     try {
       setLoading(true);
 
-      // Lade site_content
       const { data: contentData } = await supabase
         .from('site_content')
         .select('*')
@@ -69,15 +71,12 @@ export default function HochzeitsApp() {
         setAdminPasswordDisplay(contentData.admin_password || 'Hochzeit2024');
       }
 
-      // Lade Gäste-Namen von Cloud
       const { data: guestsData } = await supabase.from('guests').select('*');
       setCloudGuests(guestsData || []);
 
-      // Lade RSVP
       const { data: rsvpDataCloud } = await supabase.from('rsvp_responses').select('*');
       setRsvpData(rsvpDataCloud || []);
 
-      // Lade FAQ
       const { data: faqDataCloud } = await supabase.from('faq').select('*');
       setFaqList(faqDataCloud || []);
 
@@ -125,7 +124,6 @@ export default function HochzeitsApp() {
   // ===== AUTH =====
   const handleLogin = (e) => {
     e.preventDefault();
-    // Suche in Cloud-Gästen (von Supabase)
     const guest = cloudGuests.find(
       g => g.guest_name.toLowerCase() === loginData.name.toLowerCase() && g.password === loginData.code
     );
@@ -158,15 +156,15 @@ export default function HochzeitsApp() {
     setUserName(null);
     setCurrentPage('login');
     setEditingSection(null);
+    setLeafOpen(false);
   };
 
-  // ===== GÄSTE (SUPABASE CLOUD) =====
+  // ===== GÄSTE (SUPABASE) =====
   const handleAddGuest = async (e) => {
     e.preventDefault();
     if (!newGuestData.name || !newGuestData.password) return;
     
     try {
-      // Zu Supabase hinzufügen
       await supabase.from('guests').insert({ 
         guest_name: newGuestData.name,
         password: newGuestData.password
@@ -314,16 +312,59 @@ export default function HochzeitsApp() {
 
   const styles = `
     @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+    
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
+    
+    @keyframes leafOpen3D {
+      0% { 
+        transform: perspective(1200px) rotateY(0deg) rotateX(5deg) scale(1);
+        filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3));
+      }
+      50% {
+        transform: perspective(1200px) rotateY(45deg) rotateX(10deg) scale(1.05);
+        filter: drop-shadow(0 15px 40px rgba(0,0,0,0.4));
+      }
+      100% { 
+        transform: perspective(1200px) rotateY(160deg) rotateX(15deg) scale(1.1);
+        filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5));
+      }
+    }
+    
+    @keyframes leafBackground {
+      from { 
+        opacity: 0;
+        transform: perspective(1200px) rotateY(160deg) rotateX(15deg) scale(1.1) translateX(-150px);
+      }
+      to { 
+        opacity: 0.5;
+        transform: perspective(1200px) rotateY(160deg) rotateX(15deg) scale(1.1) translateX(-150px);
+      }
+    }
+    
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: scale(0.95) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    
     .fade-in {
       animation: fadeIn 1.5s ease-in-out;
     }
+    
+    .leaf-opening {
+      animation: leafOpenRealistic 1.5s ease-in-out forwards;
+    }
+    
+    .card-opening {
+      animation: cardFadeIn 1.5s ease-in-out forwards;
+    }
+    
     .script-font {
       font-family: 'Great Vibes', cursive;
     }
+    
     * {
       transition: all 0.3s ease;
     }
@@ -449,12 +490,12 @@ export default function HochzeitsApp() {
       <style>{styles}</style>
 
       <div className={`fixed inset-0 bg-cover bg-center z-0 pointer-events-none transition-all duration-500 ${
-        currentPage === 'home' ? 'opacity-30 blur-0' : 'opacity-25 blur-md'
+        currentPage === 'home' && !leafOpen ? 'opacity-30 blur-0' : 'opacity-25 blur-md'
       }`}
         style={{ backgroundImage: siteContent.heroImage ? `url(${siteContent.heroImage})` : 'none' }}
       />
       
-      {currentPage !== 'home' && (
+      {(currentPage !== 'home' || leafOpen) && (
         <div className="fixed inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/50 to-slate-950/60 z-0 pointer-events-none" />
       )}
 
@@ -463,7 +504,7 @@ export default function HochzeitsApp() {
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <button 
-              onClick={() => setCurrentPage('home')}
+              onClick={() => { setCurrentPage('home'); setLeafOpen(false); }}
               className="text-2xl hover:scale-110 transition duration-300">✨</button>
             <span className="hidden sm:block text-white/90 font-light text-sm">{getPageTitle()}</span>
           </div>
@@ -485,7 +526,8 @@ export default function HochzeitsApp() {
                   key={page}
                   onClick={() => { 
                     if (isAvailable) {
-                      setCurrentPage(page); 
+                      setCurrentPage(page);
+                      setLeafOpen(false);
                       setMobileMenuOpen(false);
                     }
                   }}
@@ -520,95 +562,150 @@ export default function HochzeitsApp() {
         {/* HOME */}
         {currentPage === 'home' && (
           <div className="space-y-0">
-            {/* Hero */}
-            <div className="relative h-screen overflow-hidden bg-gradient-to-b from-emerald-900/30 to-slate-950">
-              {userRole === 'admin' && (
-                <button 
-                  onClick={() => setEditingSection(editingSection === 'hero' ? null : 'hero')}
-                  className="absolute top-20 right-4 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-3 rounded-xl transition z-20 shadow-lg hover:shadow-emerald-500/40">
-                  {editingSection === 'hero' ? <Save size={20} /> : <Edit2 size={20} />}
-                </button>
+            {/* Hero mit interaktivem Bananenblatt */}
+            <div className="relative h-screen overflow-hidden bg-gradient-to-b from-emerald-900/30 to-slate-950 flex items-center justify-center">
+              
+              {/* Geschlossenes Blatt - klickbar - ECHTES FOTO */}
+              {!leafOpen && (
+                <div 
+                  onClick={() => setLeafOpen(true)}
+                  className="cursor-pointer text-center"
+                  style={{ 
+                    animation: 'fadeIn 1.5s ease-in-out'
+                  }}
+                >
+                  <img 
+                    src="/geschlossenes-blatt.jpg" 
+                    alt="Einladung öffnen"
+                    className="rounded-lg mx-auto"
+                    style={{
+                      maxHeight: '65vh',
+                      width: 'auto',
+                      boxShadow: '0 25px 60px rgba(0,0,0,0.5)',
+                      cursor: 'pointer',
+                      transition: 'transform 0.4s ease, box-shadow 0.4s ease',
+                    }}
+                    onMouseEnter={(e) => { e.target.style.transform = 'scale(1.03)'; e.target.style.boxShadow = '0 30px 70px rgba(0,0,0,0.6)'; }}
+                    onMouseLeave={(e) => { e.target.style.transform = 'scale(1)'; e.target.style.boxShadow = '0 25px 60px rgba(0,0,0,0.5)'; }}
+                  />
+                  <p className="mt-6 text-white/60 text-sm font-light animate-pulse tracking-widest uppercase">Zum Öffnen klicken</p>
+                </div>
               )}
 
-              {editingSection === 'hero' && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center p-4 z-30 backdrop-blur-sm">
-                  <div className="bg-slate-900/90 rounded-2xl p-6 max-w-sm w-full space-y-4 border border-emerald-500/30 shadow-2xl">
-                    <input 
-                      type="file"
-                      onChange={handleImageUpload}
-                      accept="image/*"
-                      className="w-full text-sm text-white/70"
+              {/* Offenes Blatt + Karte */}
+              {leafOpen && (
+                <>
+                  {/* Offenes Blatt - GROSS im Hintergrund, GUT SICHTBAR */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden px-4">
+                    <img 
+                      src="/blatt-offen.jpg" 
+                      alt="Offenes Bananenblatt"
+                      style={{
+                        width: '100%',
+                        maxWidth: '650px',
+                        height: 'auto',
+                        opacity: 0.9,
+                        animation: 'fadeIn 1.5s ease-in-out forwards',
+                        filter: 'drop-shadow(0 20px 40px rgba(0,0,0,0.5))',
+                      }}
                     />
-                    <button 
-                      onClick={() => setEditingSection(null)}
-                      className="w-full bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white py-2 rounded-lg text-sm font-light transition shadow-lg">
-                      Fertig
-                    </button>
                   </div>
-                </div>
+
+                  {/* Einladungskarte - Bild als Hintergrund, Text darüber */}
+                  <div 
+                    className="card-opening relative z-20 w-full mx-4"
+                    style={{
+                      maxWidth: '300px',
+                      boxShadow: '0 20px 45px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.3)',
+                      transform: 'rotate(-1deg)',
+                      borderRadius: '4px',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <img 
+                      src="/einladung-hintergrund.jpg" 
+                      alt="Einladung"
+                      style={{ width: '100%', height: 'auto', display: 'block' }}
+                    />
+
+                    {/* Text-Overlay auf dem Bild */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8 py-12">
+                      {userRole === 'admin' && (
+                        <button 
+                          onClick={() => setEditingSection(editingSection === 'card' ? null : 'card')}
+                          className="absolute top-2 right-2 bg-emerald-600 hover:bg-emerald-500 text-white p-1.5 rounded-lg transition shadow-lg z-30">
+                          {editingSection === 'card' ? <Save size={14} /> : <Edit2 size={14} />}
+                        </button>
+                      )}
+
+                      {editingSection === 'card' ? (
+                        <div className="space-y-2 w-full">
+                          <input type="text" value={siteContent.coupleNames} onChange={(e) => updateSiteContent({ coupleNames: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs" placeholder="Namen" />
+                          <input type="text" value={siteContent.weddingDate} onChange={(e) => updateSiteContent({ weddingDate: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs" placeholder="Datum" />
+                          <input type="text" value={siteContent.weddingTime} onChange={(e) => updateSiteContent({ weddingTime: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs" placeholder="Zeit" />
+                          <input type="text" value={siteContent.venue} onChange={(e) => updateSiteContent({ venue: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs" placeholder="Ort" />
+                          <input type="text" value={siteContent.address} onChange={(e) => updateSiteContent({ address: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs" placeholder="Adresse" />
+                          <textarea value={siteContent.description} onChange={(e) => updateSiteContent({ description: e.target.value })} rows="2" className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-xs" placeholder="Beschreibung" />
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <p style={{ fontSize: '0.5rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}>
+                            Together with their families
+                          </p>
+                          
+                          <div className="space-y-0">
+                            <h1 className="script-font" style={{ fontSize: '1.6rem', color: '#5a3a20', lineHeight: 1.1 }}>
+                              {siteContent.coupleNames.split(' & ')[0]}
+                            </h1>
+                            <p style={{ fontSize: '0.55rem', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>and</p>
+                            <h1 className="script-font" style={{ fontSize: '1.6rem', color: '#5a3a20', lineHeight: 1.1 }}>
+                              {siteContent.coupleNames.split(' & ')[1]}
+                            </h1>
+                          </div>
+
+                          <p style={{ fontSize: '0.5rem', color: '#6a4a28', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.4, maxWidth: '90%', margin: '0 auto' }}>
+                            {siteContent.description}
+                          </p>
+
+                          <div className="pt-2">
+                            <p style={{ fontSize: '0.7rem', color: '#4a2e18', fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
+                              {siteContent.weddingDate}
+                            </p>
+                            <p style={{ fontSize: '0.5rem', color: '#6a4a28', fontFamily: 'Georgia, serif' }}>
+                              {siteContent.weddingTime}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p style={{ fontSize: '0.65rem', color: '#4a2e18', fontFamily: 'Georgia, serif' }}>
+                              {siteContent.venue}
+                            </p>
+                            <p style={{ fontSize: '0.5rem', color: '#7a5a38', fontFamily: 'Georgia, serif' }}>
+                              {siteContent.address}
+                            </p>
+                          </div>
+
+                          <p style={{ fontSize: '0.45rem', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic', paddingTop: '0.1rem' }}>
+                            RSVP until {siteContent.rsvpDeadline}
+                          </p>
+
+                          <button 
+                            onClick={() => setLeafOpen(false)}
+                            style={{ fontSize: '0.5rem', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}
+                            className="hover:opacity-70 transition pt-1">
+                            ← Schließen
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </>
               )}
 
-              {/* Invitation Card */}
-              <div className="absolute inset-0 flex items-center justify-center px-4">
-                <div className="max-w-2xl w-full bg-slate-900/40 backdrop-blur-3xl border border-white/20 rounded-3xl p-12 text-center space-y-8 fade-in shadow-2xl hover:shadow-emerald-500/20">
-                  {userRole === 'admin' && (
-                    <button 
-                      onClick={() => setEditingSection(editingSection === 'card' ? null : 'card')}
-                      className="absolute top-6 right-6 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-2 rounded-lg transition shadow-lg">
-                      {editingSection === 'card' ? <Save size={20} /> : <Edit2 size={20} />}
-                    </button>
-                  )}
-
-                  {editingSection === 'card' ? (
-                    <div className="space-y-6">
-                      <input type="text" value={siteContent.coupleNames} onChange={(e) => updateSiteContent({ coupleNames: e.target.value })} className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-center backdrop-blur-sm" placeholder="Namen" />
-                      <input type="text" value={siteContent.weddingDate} onChange={(e) => updateSiteContent({ weddingDate: e.target.value })} className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-center backdrop-blur-sm" placeholder="Datum" />
-                      <input type="text" value={siteContent.weddingTime} onChange={(e) => updateSiteContent({ weddingTime: e.target.value })} className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-center backdrop-blur-sm" placeholder="Zeit" />
-                      <input type="text" value={siteContent.venue} onChange={(e) => updateSiteContent({ venue: e.target.value })} className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-center backdrop-blur-sm" placeholder="Ort" />
-                      <input type="text" value={siteContent.address} onChange={(e) => updateSiteContent({ address: e.target.value })} className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-center backdrop-blur-sm" placeholder="Adresse" />
-                      <textarea value={siteContent.description} onChange={(e) => updateSiteContent({ description: e.target.value })} rows="3" className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-white text-sm backdrop-blur-sm" placeholder="Beschreibung" />
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-xs uppercase tracking-[0.15em] text-amber-200/70 font-light">Wedding Invitation</p>
-                      
-                      <div className="space-y-4">
-                        <h1 className="text-6xl text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-200 font-light leading-tight script-font" style={{ fontWeight: 400 }}>
-                          {siteContent.coupleNames.split(' & ')[0]}
-                        </h1>
-                        <p className="text-emerald-300/70 text-sm font-light">and</p>
-                        <h1 className="text-6xl text-transparent bg-clip-text bg-gradient-to-r from-amber-100 via-yellow-50 to-amber-200 font-light leading-tight script-font" style={{ fontWeight: 400 }}>
-                          {siteContent.coupleNames.split(' & ')[1]}
-                        </h1>
-                      </div>
-
-                      <div className="border-t border-white/15 pt-8 space-y-6">
-                        <p className="text-white/80 font-light leading-relaxed text-sm">{siteContent.description}</p>
-
-                        <div className="space-y-4 text-left">
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-emerald-300/80 mb-1 font-light">Date & Time</p>
-                            <p className="text-lg text-white/95 font-light">{siteContent.weddingDate}</p>
-                            <p className="text-white/70 font-light text-sm">{siteContent.weddingTime}</p>
-                          </div>
-                          
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-emerald-300/80 mb-1 font-light">Venue</p>
-                            <p className="text-lg text-white/95 font-light">{siteContent.venue}</p>
-                            <p className="text-white/70 font-light text-sm">{siteContent.address}</p>
-                          </div>
-                        </div>
-
-                        <p className="text-xs text-white/50 italic">RSVP until {siteContent.rsvpDeadline}</p>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
             </div>
 
             {/* CTA Section */}
-            {userRole && (
+            {userRole && !leafOpen && (
               <div className="bg-slate-900/40 backdrop-blur-xl px-4 py-12 border-t border-white/10">
                 <div className="max-w-2xl mx-auto flex flex-col gap-4">
                   <button 
@@ -634,7 +731,7 @@ export default function HochzeitsApp() {
             )}
 
             {/* Stats */}
-            {userRole === 'admin' && (
+            {userRole === 'admin' && !leafOpen && (
               <div className="bg-slate-900/40 backdrop-blur-xl px-4 py-12 border-t border-white/10">
                 <div className="max-w-2xl mx-auto grid grid-cols-3 gap-4">
                   {[
