@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, LogOut, Edit2, Save, Plus, Trash2, Copy, ChevronDown, Lock, Settings, Home, Clock, Heart, HelpCircle, Camera } from 'lucide-react';
+import { Menu, X, LogOut, Edit2, Save, Plus, Trash2, Copy, ChevronDown, Lock, Settings, Infinity, Clock, Heart, HelpCircle, Camera } from 'lucide-react';
 import { createClient } from '@supabase/supabase-js';
 
 // ===== SUPABASE CONFIG =====
@@ -523,7 +523,7 @@ export default function HochzeitsApp() {
                       : 'text-[#33402e]/60'
                   }`}>
                   <span className="inline-flex items-center gap-2">
-                    {page === 'home' ? <Home size={15} strokeWidth={1.5} /> : page === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : page === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : page === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />}
+                    {page === "home" ? <Infinity size={15} strokeWidth={1.5} /> : page === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : page === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : page === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />}
                     {page === 'home' ? 'Einladung' : page === 'timeline' ? 'Ablauf' : page === 'rsvp' ? 'RSVP' : page === 'faq' ? 'FAQ' : 'Fotos'}
                   </span>
                   {!isAvailable && <span className="text-xs text-[#33402e]/55 ml-2">(bald)</span>}
@@ -612,6 +612,7 @@ export default function HochzeitsApp() {
                         <input type="text" value={siteContent.venue} onChange={(e) => updateSiteContent({ venue: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs shadow-sm" placeholder="Ort" />
                         <input type="text" value={siteContent.address} onChange={(e) => updateSiteContent({ address: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs shadow-sm" placeholder="Adresse" />
                         <textarea value={siteContent.description} onChange={(e) => updateSiteContent({ description: e.target.value })} rows="2" className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-xs shadow-sm" placeholder="Beschreibung" />
+                        <input type="text" value={siteContent.rsvpDeadline} onChange={(e) => updateSiteContent({ rsvpDeadline: e.target.value })} className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-center text-xs shadow-sm" placeholder="RSVP bis (Datum)" />
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -908,7 +909,7 @@ export default function HochzeitsApp() {
 
             {adminTab === 'freigabe' && (
               <div className="space-y-3">
-                {['timeline', 'rsvp', 'faq', 'fotos'].map(tab => (<button key={tab} onClick={() => toggleTabAvailability(tab)} className={`w-full p-4 rounded-xl border font-light text-left transition ${siteContent.tabAvailability[tab] ? 'bg-white/90 border-[#c9bb8e]/30 hover:bg-white/80 text-[#33402e]/90' : 'bg-white/90 border-[#2a2f27]/10 text-[#33402e]/75'}`}><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2">{tab === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : tab === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : tab === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />} {tab}</span><span className="text-xs">{siteContent.tabAvailability[tab] ? '✓' : <Lock size={13} strokeWidth={1.5} className="inline" />}</span></div></button>))}
+                {['timeline', 'rsvp', 'faq', 'fotos'].map(tab => (<button key={tab} onClick={() => toggleTabAvailability(tab)} className={`w-full p-4 rounded-xl border font-light text-left transition ${siteContent.tabAvailability[tab] ? 'bg-white/90 border-[#c9bb8e]/30 hover:bg-white/80 text-[#33402e]/90' : 'bg-white/90 border-[#2a2f27]/10 text-[#33402e]/75'}`}><div className="flex items-center justify-between"><span className="inline-flex items-center gap-2">{tab === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : tab === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : tab === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />} {tab === 'timeline' ? 'Ablauf' : tab === 'rsvp' ? 'Zu- und Absagen' : tab === 'faq' ? 'FAQ' : 'Fotos'}</span><span className="text-xs">{siteContent.tabAvailability[tab] ? '✓' : <Lock size={13} strokeWidth={1.5} className="inline" />}</span></div></button>))}
               </div>
             )}
 
