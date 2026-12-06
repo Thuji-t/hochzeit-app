@@ -20,6 +20,18 @@ export default function HochzeitsApp() {
   const [envelopeOpen, setEnvelopeOpen] = useState(false); // Umschlag geöffnet
   const [cardOpen, setCardOpen] = useState(false); // Einladungskarte voll sichtbar
 
+  // Sprache (DE/EN)
+  const [language, setLanguage] = useState(() => {
+    try { return localStorage.getItem('weddingLang') || 'ta'; } catch (e) { return 'ta'; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem('weddingLang', language); } catch (e) {}
+  }, [language]);
+  const [translating, setTranslating] = useState(false);
+  const [descriptionEnDraft, setDescriptionEnDraft] = useState('');
+  const [descriptionTaDraft, setDescriptionTaDraft] = useState('');
+  const [coupleNamesTaDraft, setCoupleNamesTaDraft] = useState('');
+
   // Nur Admin-Passwort lokal
   const [adminPasswordDisplay, setAdminPasswordDisplay] = useState('');
 
@@ -43,6 +55,18 @@ export default function HochzeitsApp() {
     loadAllFromSupabase();
   }, []);
 
+  useEffect(() => {
+    setDescriptionEnDraft(siteContent?.descriptionEn || '');
+  }, [siteContent?.descriptionEn]);
+
+  useEffect(() => {
+    setDescriptionTaDraft(siteContent?.descriptionTa || '');
+  }, [siteContent?.descriptionTa]);
+
+  useEffect(() => {
+    setCoupleNamesTaDraft(siteContent?.coupleNamesTa || '');
+  }, [siteContent?.coupleNamesTa]);
+
   const loadAllFromSupabase = async () => {
     try {
       setLoading(true);
@@ -56,11 +80,14 @@ export default function HochzeitsApp() {
       if (contentData) {
         setSiteContent({
           coupleNames: contentData.couple_names,
+          coupleNamesTa: contentData.couple_names_ta || '',
           weddingDate: contentData.wedding_date,
           weddingTime: contentData.wedding_time,
           venue: contentData.venue,
           address: contentData.address,
           description: contentData.description,
+          descriptionEn: contentData.description_en || '',
+          descriptionTa: contentData.description_ta || '',
           rsvpDeadline: contentData.rsvp_deadline,
           heroImage: contentData.hero_image,
           heroImagePosX: contentData.hero_image_pos_x ?? 50,
@@ -98,11 +125,14 @@ export default function HochzeitsApp() {
     try {
       await supabase.from('site_content').update({
         couple_names: newContent.coupleNames,
+        couple_names_ta: newContent.coupleNamesTa,
         wedding_date: newContent.weddingDate,
         wedding_time: newContent.weddingTime,
         venue: newContent.venue,
         address: newContent.address,
         description: newContent.description,
+        description_en: newContent.descriptionEn,
+        description_ta: newContent.descriptionTa,
         rsvp_deadline: newContent.rsvpDeadline,
         hero_image: newContent.heroImage,
         hero_image_pos_x: newContent.heroImagePosX,
@@ -298,6 +328,69 @@ export default function HochzeitsApp() {
     }
   };
 
+  // ===== AUTO-ÜBERSETZUNG (DE -> EN, EN -> TA) =====
+  // Tamil wird bewusst aus dem Englischen übersetzt (nicht direkt aus dem Deutschen):
+  // der Übersetzungsdienst liefert für Englisch→Tamil deutlich zuverlässigere Ergebnisse
+  // als für Deutsch→Tamil.
+  const translateText = async (text, sourceLang, targetLang) => {
+    if (!text || !text.trim()) return '';
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`);
+      const data = await res.json();
+      return data?.responseData?.translatedText || text;
+    } catch (error) {
+      console.error('Translate Error:', error);
+      return text;
+    }
+  };
+
+  const translateAllContent = async () => {
+    setTranslating(true);
+    try {
+      // Manuell eingetragene Übersetzungen werden NICHT überschrieben
+      const descriptionEn = (siteContent.descriptionEn && siteContent.descriptionEn.trim())
+        ? siteContent.descriptionEn
+        : await translateText(siteContent.description, 'de', 'en');
+      const descriptionTa = (siteContent.descriptionTa && siteContent.descriptionTa.trim())
+        ? siteContent.descriptionTa
+        : await translateText(descriptionEn, 'en', 'ta');
+
+      const timelineEn = [];
+      for (const item of siteContent.timeline) {
+        const eventEn = (item.eventEn && item.eventEn.trim()) ? item.eventEn : await translateText(item.event, 'de', 'en');
+        const eventTa = (item.eventTa && item.eventTa.trim()) ? item.eventTa : await translateText(eventEn, 'en', 'ta');
+        const subItemsEn = [];
+        const subItemsTa = [];
+        for (let i = 0; i < (item.subItems || []).length; i++) {
+          const existingEn = item.subItemsEn && item.subItemsEn[i];
+          const subEn = existingEn && existingEn.trim() ? existingEn : await translateText(item.subItems[i], 'de', 'en');
+          subItemsEn.push(subEn);
+          const existingTa = item.subItemsTa && item.subItemsTa[i];
+          subItemsTa.push(existingTa && existingTa.trim() ? existingTa : await translateText(subEn, 'en', 'ta'));
+        }
+        timelineEn.push({ ...item, eventEn, subItemsEn, eventTa, subItemsTa });
+      }
+
+      await updateSiteContent({ descriptionEn, descriptionTa, timeline: timelineEn });
+
+      for (const faq of faqList) {
+        const question_en = (faq.question_en && faq.question_en.trim()) ? faq.question_en : await translateText(faq.question, 'de', 'en');
+        const question_ta = (faq.question_ta && faq.question_ta.trim()) ? faq.question_ta : await translateText(question_en, 'en', 'ta');
+        const answer_en = faq.answer ? ((faq.answer_en && faq.answer_en.trim()) ? faq.answer_en : await translateText(faq.answer, 'de', 'en')) : '';
+        const answer_ta = faq.answer ? ((faq.answer_ta && faq.answer_ta.trim()) ? faq.answer_ta : await translateText(answer_en, 'en', 'ta')) : '';
+        await supabase.from('faq').update({ question_en, answer_en, question_ta, answer_ta }).eq('id', faq.id);
+      }
+
+      await loadAllFromSupabase();
+      alert('✓ Übersetzungen aktualisiert');
+    } catch (error) {
+      console.error('Translate All Error:', error);
+      alert('Fehler bei der Übersetzung. Bitte später erneut versuchen.');
+    } finally {
+      setTranslating(false);
+    }
+  };
+
   // ===== STATS =====
   const attendingCount = rsvpData.filter(r => r.attending === true).length;
   const totalAdults = rsvpData.filter(r => r.attending).reduce((sum, r) => sum + (r.adults || 0), 0);
@@ -305,13 +398,181 @@ export default function HochzeitsApp() {
 
   const canAccessTab = (tab) => userRole === 'admin' || (siteContent?.tabAvailability[tab] ?? true);
 
+  // ===== ÜBERSETZUNGEN (UI-Texte) =====
+  const T = {
+    de: {
+      weddingInvitation: 'Hochzeitseinladung',
+      and: 'und',
+      enterPrompt: 'Bitte gib deinen Namen und dein Passwort ein, um die Einladung zu sehen.',
+      namePlaceholder: 'Name',
+      passwordPlaceholder: 'Passwort',
+      enterButton: 'Eintreten',
+      admin: 'Admin',
+      adminLoginTitle: 'Admin Login',
+      loginButton: 'Anmelden',
+      back: '← Zurück',
+      clickToOpen: 'Zum Öffnen klicken',
+      togetherWithFamilies: 'Gemeinsam mit ihren Familien laden',
+      rsvpUntil: 'RSVP bis',
+      close: '← Schließen',
+      toRsvp: 'Zur Zusage',
+      soon: '(bald)',
+      logout: 'Logout',
+      navEinladung: 'Einladung',
+      navAblauf: 'Ablauf',
+      navRsvp: 'RSVP',
+      navFaq: 'FAQ',
+      navFotos: 'Fotos',
+      pageTimeline: 'Ablauf',
+      pageRsvp: 'Zu- und Absagen',
+      pageFaq: 'FAQ',
+      pageFotos: 'Fotogalerie',
+      pageHome: 'Einladung',
+      zusagen: 'Zusagen',
+      gaeste: 'Gäste',
+      fragen: 'Fragen',
+      absagen: 'Absagen',
+      erwachsene: 'Erwachsene',
+      kinder: 'Kinder',
+      kommstDu: 'Kommst du?',
+      jaGerne: 'Ja, gerne',
+      leiderNein: 'Leider nein',
+      erwachseneLabel: 'Erwachsene',
+      kinderLabel: 'Kinder (0-14)',
+      speichern: 'Speichern',
+      dankeZusage: '✓ Danke für deine Zusage!',
+      deineFrage: 'Deine Frage',
+      frageStellen: 'Frage stellen...',
+      gastFrage: 'Gast Frage',
+      nochKeineAntwort: 'Noch keine Antwort',
+      fotosHochladen: 'Fotos hochladen',
+      zurGalerie: 'Zur Galerie →',
+      adminLinkFehlt: 'Admin: Link hinzufügen',
+      footer: 'Hochzeitswebseite • Alle Daten sicher',
+    },
+    en: {
+      weddingInvitation: 'Wedding Invitation',
+      and: 'and',
+      enterPrompt: 'Please enter your name and password to view the invitation.',
+      namePlaceholder: 'Name',
+      passwordPlaceholder: 'Password',
+      enterButton: 'Enter',
+      admin: 'Admin',
+      adminLoginTitle: 'Admin Login',
+      loginButton: 'Log in',
+      back: '← Back',
+      clickToOpen: 'Click to open',
+      togetherWithFamilies: 'Together with their families',
+      rsvpUntil: 'RSVP until',
+      close: '← Close',
+      toRsvp: 'RSVP now',
+      soon: '(soon)',
+      logout: 'Logout',
+      navEinladung: 'Invitation',
+      navAblauf: 'Schedule',
+      navRsvp: 'RSVP',
+      navFaq: 'FAQ',
+      navFotos: 'Photos',
+      pageTimeline: 'Schedule',
+      pageRsvp: 'RSVP',
+      pageFaq: 'FAQ',
+      pageFotos: 'Photo Gallery',
+      pageHome: 'Invitation',
+      zusagen: 'Attending',
+      gaeste: 'Guests',
+      fragen: 'Questions',
+      absagen: 'Not attending',
+      erwachsene: 'Adults',
+      kinder: 'Children',
+      kommstDu: 'Are you coming?',
+      jaGerne: 'Yes, happily',
+      leiderNein: "Sorry, can't make it",
+      erwachseneLabel: 'Adults',
+      kinderLabel: 'Children (0-14)',
+      speichern: 'Save',
+      dankeZusage: '✓ Thank you for your RSVP!',
+      deineFrage: 'Your question',
+      frageStellen: 'Ask a question...',
+      gastFrage: 'Guest question',
+      nochKeineAntwort: 'No answer yet',
+      fotosHochladen: 'Upload photos',
+      zurGalerie: 'To the gallery →',
+      adminLinkFehlt: 'Admin: add link',
+      footer: 'Wedding website • All data secure',
+    },
+    ta: {
+      weddingInvitation: 'திருமண அழைப்பிதழ்',
+      and: 'மற்றும்',
+      enterPrompt: 'அழைப்பிதழைப் பார்க்க உங்கள் பெயரையும் கடவுச்சொல்லையும் உள்ளிடவும்.',
+      namePlaceholder: 'பெயர்',
+      passwordPlaceholder: 'கடவுச்சொல்',
+      enterButton: 'உள்நுழை',
+      admin: 'நிர்வாகி',
+      adminLoginTitle: 'நிர்வாகி உள்நுழைவு',
+      loginButton: 'உள்நுழைக',
+      back: '← திரும்பு',
+      clickToOpen: 'திறக்க கிளிக் செய்யவும்',
+      togetherWithFamilies: 'தங்கள் குடும்பத்தினருடன் சேர்ந்து அழைக்கின்றனர்',
+      rsvpUntil: 'பதிலளிக்க கடைசி தேதி',
+      close: '← மூடு',
+      toRsvp: 'பதில் அளிக்க',
+      soon: '(விரைவில்)',
+      logout: 'வெளியேறு',
+      navEinladung: 'அழைப்பிதழ்',
+      navAblauf: 'நிகழ்ச்சி நிரல்',
+      navRsvp: 'வருகை பதில்',
+      navFaq: 'கேள்விகள்',
+      navFotos: 'புகைப்படங்கள்',
+      pageTimeline: 'நிகழ்ச்சி நிரல்',
+      pageRsvp: 'வருகை பதில்',
+      pageFaq: 'கேள்விகள்',
+      pageFotos: 'புகைப்பட தொகுப்பு',
+      pageHome: 'அழைப்பிதழ்',
+      zusagen: 'கலந்துகொள்வோர்',
+      gaeste: 'விருந்தினர்கள்',
+      fragen: 'கேள்விகள்',
+      absagen: 'வர முடியாதவர்கள்',
+      erwachsene: 'பெரியவர்கள்',
+      kinder: 'குழந்தைகள்',
+      kommstDu: 'நீங்கள் வருகிறீர்களா?',
+      jaGerne: 'ஆம், மகிழ்ச்சியுடன்',
+      leiderNein: 'மன்னிக்கவும், வர முடியாது',
+      erwachseneLabel: 'பெரியவர்கள்',
+      kinderLabel: 'குழந்தைகள் (0-14)',
+      speichern: 'சேமி',
+      dankeZusage: '✓ உங்கள் பதிலுக்கு நன்றி!',
+      deineFrage: 'உங்கள் கேள்வி',
+      frageStellen: 'கேள்வி கேளுங்கள்...',
+      gastFrage: 'விருந்தினர் கேள்வி',
+      nochKeineAntwort: 'இன்னும் பதில் இல்லை',
+      fotosHochladen: 'புகைப்படங்களைப் பதிவேற்று',
+      zurGalerie: 'தொகுப்புக்கு →',
+      adminLinkFehlt: 'நிர்வாகி: இணைப்பைச் சேர்க்கவும்',
+      footer: 'திருமண இணையதளம் • தரவு பாதுகாப்பானது',
+    },
+  };
+  const t = T[language];
+
+  // Liefert den übersetzten Text für frei eingegebene Inhalte (Beschreibung, Ablauf, FAQ),
+  // fällt auf den deutschen Originaltext zurück, wenn keine Übersetzung vorhanden ist.
+  const localize = (base, en, ta) => {
+    if (language === 'en') return en || base;
+    if (language === 'ta') return ta || base;
+    return base;
+  };
+
+  // Namen: auf Tamil wird, falls hinterlegt, die Tamil-Schreibweise angezeigt (Transliteration, keine Übersetzung)
+  const displayCoupleNames = (siteContent?.coupleNamesTa && siteContent.coupleNamesTa.trim() && language === 'ta')
+    ? siteContent.coupleNamesTa
+    : siteContent?.coupleNames;
+
   const getPageTitle = () => {
     switch(currentPage) {
-      case 'timeline': return 'Ablauf';
-      case 'rsvp': return 'Zu- und Absagen';
-      case 'faq': return 'FAQ';
-      case 'fotos': return 'Fotogalerie';
-      default: return 'Einladung';
+      case 'timeline': return t.pageTimeline;
+      case 'rsvp': return t.pageRsvp;
+      case 'faq': return t.pageFaq;
+      case 'fotos': return t.pageFotos;
+      default: return t.pageHome;
     }
   };
 
@@ -389,80 +650,93 @@ export default function HochzeitsApp() {
           </div>
         )}
 
+        <div className="fixed top-4 right-4 z-30 bg-white/90 border border-[#2a2f27]/20 rounded-full p-0.5 flex gap-0.5 shadow-sm backdrop-blur-sm">
+          {['de', 'en', 'ta'].map(lng => (
+            <button
+              key={lng}
+              onClick={() => setLanguage(lng)}
+              className={`px-2.5 py-1 text-xs font-light tracking-wider rounded-full transition ${
+                language === lng ? 'bg-[#5b6b56] text-white' : 'text-[#33402e]/85 hover:bg-white'
+              }`}>
+              {lng.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
         <div className="relative z-20 min-h-screen flex flex-col items-center justify-center p-4">
           {currentPage === 'login' ? (
             <div className="text-center max-w-md w-full space-y-16">
               <div className="space-y-6 fade-in">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#33402e]/80 font-light">Wedding Invitation</p>
-                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
-                  {siteContent.coupleNames.split(' & ')[0]}
+                <p className="text-xs uppercase tracking-[0.2em] text-[#33402e]/80 font-light">{t.weddingInvitation}</p>
+                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: language === 'ta' ? 400 : 400, fontStyle: language === 'ta' ? 'normal' : undefined, fontSize: language === 'ta' ? 'clamp(2.2rem, 9vw, 3.2rem)' : undefined }}>
+                  {displayCoupleNames.split(' & ')[0]}
                 </h1>
-                <p className="text-[#4f5e4a]/70 text-sm font-light">and</p>
-                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: 400 }}>
-                  {siteContent.coupleNames.split(' & ')[1]}
+                <p className="text-[#4f5e4a]/70 text-sm font-light">{t.and}</p>
+                <h1 className="text-7xl text-[#33402e] font-light leading-tight script-font" style={{ fontWeight: language === 'ta' ? 400 : 400, fontStyle: language === 'ta' ? 'normal' : undefined, fontSize: language === 'ta' ? 'clamp(2.2rem, 9vw, 3.2rem)' : undefined }}>
+                  {displayCoupleNames.split(' & ')[1]}
                 </h1>
               </div>
 
-              <p className="text-[#5b6b56]/90 text-sm font-light leading-relaxed">Please enter your name and password to view the invitation.</p>
+              <p className="text-[#5b6b56]/90 text-sm font-light leading-relaxed">{t.enterPrompt}</p>
 
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="relative group">
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     value={loginData.name}
                     onChange={(e) => setLoginData({...loginData, name: e.target.value})}
-                    placeholder="Name"
+                    placeholder={t.namePlaceholder}
                     className="w-full bg-white/95 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
                 <div className="relative group">
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={loginData.code}
                     onChange={(e) => setLoginData({...loginData, code: e.target.value})}
-                    placeholder="Password"
+                    placeholder={t.passwordPlaceholder}
                     className="w-full bg-white/95 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center font-mono text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
-                <button 
+                <button
                   type="submit"
                   className="w-full bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] text-white font-light py-3.5 rounded-xl transition shadow-xl hover:shadow-[#4f5e4a]/30 border border-[#c9bb8e]/30 hover:border-[#c9bb8e]/50 uppercase text-xs tracking-widest">
-                  Enter
+                  {t.enterButton}
                 </button>
               </form>
 
               <button
                 onClick={() => setCurrentPage('admin')}
                 className="text-[#33402e]/75 hover:text-[#4f5e4a] text-xs font-light transition inline-flex items-center gap-1.5">
-                <Lock size={13} strokeWidth={1.5} /> Admin
+                <Lock size={13} strokeWidth={1.5} /> {t.admin}
               </button>
             </div>
           ) : (
             <div className="text-center max-w-md w-full space-y-8">
-              <h2 className="text-3xl font-light text-[#33402e]">Admin Login</h2>
+              <h2 className="text-3xl font-light text-[#33402e]">{t.adminLoginTitle}</h2>
               <form onSubmit={handleAdminLogin} className="space-y-4">
                 <div className="relative group">
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     value={adminLoginPassword}
                     onChange={(e) => setAdminLoginPassword(e.target.value)}
-                    placeholder="Password"
+                    placeholder={t.passwordPlaceholder}
                     className="w-full bg-white/95 border border-[#2a2f27]/30 rounded-xl px-6 py-3.5 text-[#33402e] placeholder-[#5b6b56]/50 text-center text-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-xl shadow-lg group-hover:border-[#2a2f27]/40 group-hover:bg-white/80"
                     required
                   />
                 </div>
-                <button 
+                <button
                   type="submit"
                   className="w-full bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] text-white font-light py-3.5 rounded-xl transition shadow-xl hover:shadow-[#4f5e4a]/30 border border-[#c9bb8e]/30 hover:border-[#c9bb8e]/50 uppercase text-xs tracking-widest">
-                  Anmelden
+                  {t.loginButton}
                 </button>
               </form>
               <button
                 onClick={() => setCurrentPage('login')}
                 className="text-[#33402e]/75 hover:text-[#4f5e4a] text-sm font-light">
-                ← Zurück
+                {t.back}
               </button>
             </div>
           )}
@@ -477,7 +751,7 @@ export default function HochzeitsApp() {
       <style>{styles}</style>
 
       <div className={`fixed inset-0 bg-cover z-0 pointer-events-none transition-all duration-500 ${
-        currentPage === 'home' && !envelopeOpen ? 'opacity-30 blur-0' : 'opacity-25 blur-md'
+        currentPage === 'home' && !envelopeOpen ? 'opacity-30 blur-0' : 'opacity-45 blur-sm'
       }`}
         style={{
           backgroundImage: siteContent.heroImage ? `url(${siteContent.heroImage})` : 'none',
@@ -486,7 +760,7 @@ export default function HochzeitsApp() {
       />
 
       {(currentPage !== 'home' || envelopeOpen) && (
-        <div className="fixed inset-0 bg-gradient-to-b from-[#8f9d8d]/60 via-[#8f9d8d]/70 to-[#8f9d8d]/80 z-0 pointer-events-none" />
+        <div className="fixed inset-0 bg-gradient-to-b from-[#8f9d8d]/35 via-[#8f9d8d]/45 to-[#8f9d8d]/55 z-0 pointer-events-none" />
       )}
 
       {/* NAV */}
@@ -501,11 +775,25 @@ export default function HochzeitsApp() {
             <span className="hidden sm:block text-[#33402e]/90 font-light text-sm">{getPageTitle()}</span>
           </div>
           
-          <button 
-            className="text-[#33402e]/80 hover:text-[#33402e] hover:scale-110 transition duration-300"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="bg-white/70 border border-[#2a2f27]/15 rounded-full p-0.5 flex gap-0.5">
+              {['de', 'en', 'ta'].map(lng => (
+                <button
+                  key={lng}
+                  onClick={() => setLanguage(lng)}
+                  className={`px-2.5 py-1 text-xs font-light tracking-wider rounded-full transition ${
+                    language === lng ? 'bg-[#5b6b56] text-white' : 'text-[#33402e]/85 hover:bg-white'
+                  }`}>
+                  {lng.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <button
+              className="text-[#33402e]/80 hover:text-[#33402e] hover:scale-110 transition duration-300"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
 
         {mobileMenuOpen && (
@@ -531,23 +819,23 @@ export default function HochzeitsApp() {
                   }`}>
                   <span className="inline-flex items-center gap-2">
                     {page === "home" ? <Infinity size={15} strokeWidth={1.5} /> : page === 'timeline' ? <Clock size={15} strokeWidth={1.5} /> : page === 'rsvp' ? <Heart size={15} strokeWidth={1.5} /> : page === 'faq' ? <HelpCircle size={15} strokeWidth={1.5} /> : <Camera size={15} strokeWidth={1.5} />}
-                    {page === 'home' ? 'Einladung' : page === 'timeline' ? 'Ablauf' : page === 'rsvp' ? 'RSVP' : page === 'faq' ? 'FAQ' : 'Fotos'}
+                    {page === 'home' ? t.navEinladung : page === 'timeline' ? t.navAblauf : page === 'rsvp' ? t.navRsvp : page === 'faq' ? t.navFaq : t.navFotos}
                   </span>
-                  {!isAvailable && <span className="text-xs text-[#33402e]/55 ml-2">(bald)</span>}
+                  {!isAvailable && <span className="text-xs text-[#33402e]/55 ml-2">{t.soon}</span>}
                 </button>
               );
             })}
             {userRole === 'admin' && (
-              <button 
+              <button
                 onClick={() => { setCurrentPage('admin'); setMobileMenuOpen(false); }}
                 className="block w-full text-left py-2 text-[#33402e]/90 hover:text-[#4f5e4a] text-sm font-light">
-                <span className="inline-flex items-center gap-2"><Settings size={15} strokeWidth={1.5} /> Admin</span>
+                <span className="inline-flex items-center gap-2"><Settings size={15} strokeWidth={1.5} /> {t.admin}</span>
               </button>
             )}
-            <button 
+            <button
               onClick={handleLogout}
               className="block w-full text-left py-2 text-[#33402e]/75 hover:text-[#33402e] text-sm border-t border-[#2a2f27]/10 pt-3 mt-3 font-light">
-              Logout
+              {t.logout}
             </button>
           </div>
         )}
@@ -579,7 +867,7 @@ export default function HochzeitsApp() {
                   >
                     <img src="/umschlag-siegel.jpg" alt="Umschlag mit Wachssiegel" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                   </div>
-                  <p className="mt-6 text-[#33402e]/90 text-sm font-light animate-pulse tracking-widest uppercase">Zum Öffnen klicken</p>
+                  <p className="mt-6 text-[#33402e]/90 text-sm font-light animate-pulse tracking-widest uppercase">{t.clickToOpen}</p>
                 </div>
               )}
 
@@ -602,7 +890,7 @@ export default function HochzeitsApp() {
                   />
 
                   {/* Text-Overlay auf dem Bild */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8 py-12">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8" style={{ paddingTop: '7rem', paddingBottom: '0.3rem' }}>
                     {userRole === 'admin' && (
                       <button
                         onClick={() => setEditingSection(editingSection === 'card' ? null : 'card')}
@@ -623,26 +911,31 @@ export default function HochzeitsApp() {
                       </div>
                     ) : (
                       <div className="space-y-2">
-                        <p style={{ fontSize: 'clamp(0.5rem, 1.8vw, 0.75rem)', letterSpacing: '0.25em', textTransform: 'uppercase', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}>
-                          Together with their families
+                        <p style={{
+                          fontSize: 'clamp(0.6rem, 2.4vw, 0.95rem)',
+                          letterSpacing: language === 'ta' ? '0' : '0.15em',
+                          textTransform: language === 'ta' ? 'none' : 'uppercase',
+                          color: '#8a6a3a', fontFamily: 'Georgia, serif', whiteSpace: 'normal', wordBreak: 'normal', maxWidth: language === 'ta' ? '78%' : '88%', margin: '0 auto', lineHeight: 1.5
+                        }}>
+                          {t.togetherWithFamilies}
                         </p>
 
                         <div className="space-y-0">
-                          <h1 className="script-font" style={{ fontSize: 'clamp(1.6rem, 6vw, 2.4rem)', color: '#5a3a20', lineHeight: 1.1 }}>
-                            {siteContent.coupleNames.split(' & ')[0]}
+                          <h1 className="script-font" style={{ fontSize: language === 'ta' ? 'clamp(1.15rem, 4.4vw, 1.75rem)' : 'clamp(1.6rem, 6vw, 2.4rem)', fontWeight: language === 'ta' ? 400 : undefined, fontStyle: language === 'ta' ? 'normal' : undefined, color: '#5a3a20', lineHeight: 1.1 }}>
+                            {displayCoupleNames.split(' & ')[0]}
                           </h1>
-                          <p style={{ fontSize: 'clamp(0.55rem, 2vw, 0.85rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>and</p>
-                          <h1 className="script-font" style={{ fontSize: 'clamp(1.6rem, 6vw, 2.4rem)', color: '#5a3a20', lineHeight: 1.1 }}>
-                            {siteContent.coupleNames.split(' & ')[1]}
+                          <p style={{ fontSize: 'clamp(0.55rem, 2vw, 0.85rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>{t.and}</p>
+                          <h1 className="script-font" style={{ fontSize: language === 'ta' ? 'clamp(1.15rem, 4.4vw, 1.75rem)' : 'clamp(1.6rem, 6vw, 2.4rem)', fontWeight: language === 'ta' ? 400 : undefined, fontStyle: language === 'ta' ? 'normal' : undefined, color: '#5a3a20', lineHeight: 1.1 }}>
+                            {displayCoupleNames.split(' & ')[1]}
                           </h1>
                         </div>
 
-                        <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#6a4a28', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.4, maxWidth: '90%', margin: '0 auto' }}>
-                          {siteContent.description}
+                        <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#6a4a28', fontFamily: 'Georgia, serif', fontStyle: 'italic', lineHeight: 1.4, maxWidth: '90%', margin: '0 auto', marginTop: '0.6rem' }}>
+                          {localize(siteContent.description, siteContent.descriptionEn, siteContent.descriptionTa)}
                         </p>
 
                         <div className="pt-2">
-                          <p style={{ fontSize: 'clamp(0.7rem, 2.6vw, 1.1rem)', color: '#4a2e18', fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
+                          <p style={{ fontSize: 'clamp(1rem, 3.8vw, 1.5rem)', color: '#4a2e18', fontFamily: 'Georgia, serif', letterSpacing: '0.02em' }}>
                             {siteContent.weddingDate}
                           </p>
                           <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#6a4a28', fontFamily: 'Georgia, serif' }}>
@@ -650,24 +943,31 @@ export default function HochzeitsApp() {
                           </p>
                         </div>
 
-                        <div>
+                        <div style={{ marginTop: '1.4rem' }}>
                           <p style={{ fontSize: 'clamp(0.65rem, 2.4vw, 1rem)', color: '#4a2e18', fontFamily: 'Georgia, serif' }}>
                             {siteContent.venue}
                           </p>
-                          <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#7a5a38', fontFamily: 'Georgia, serif' }}>
-                            {siteContent.address}
+                          <p style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#7a5a38', fontFamily: 'Georgia, serif', lineHeight: 1.5, marginTop: '0.2rem' }}>
+                            {(() => {
+                              const commaIdx = siteContent.address.indexOf(',');
+                              if (commaIdx === -1) return siteContent.address;
+                              const street = siteContent.address.slice(0, commaIdx).trim();
+                              const rest = siteContent.address.slice(commaIdx + 1).trim();
+                              return (<>{street}<br />{rest}</>);
+                            })()}
                           </p>
                         </div>
 
-                        <p style={{ fontSize: 'clamp(0.45rem, 1.8vw, 0.7rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic', paddingTop: '0.1rem' }}>
-                          RSVP until {siteContent.rsvpDeadline}
+                        <p style={{ fontSize: 'clamp(0.45rem, 1.8vw, 0.7rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', fontStyle: 'italic', marginTop: '0.9rem' }}>
+                          {t.rsvpUntil} {siteContent.rsvpDeadline}
                         </p>
 
                         <button
-                          onClick={() => { setEnvelopeOpen(false); setCardOpen(false); }}
-                          style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif' }}
-                          className="hover:opacity-70 transition pt-1">
-                          ← Schließen
+                          onClick={() => document.getElementById('cta-section')?.scrollIntoView({ behavior: 'smooth' })}
+                          style={{ fontSize: 'clamp(0.5rem, 2vw, 0.8rem)', color: '#8a6a3a', fontFamily: 'Georgia, serif', marginTop: '4.5rem' }}
+                          className="hover:opacity-70 transition flex flex-col items-center justify-center gap-1 w-full mx-auto text-center">
+                          <span>{t.navRsvp}</span>
+                          <ChevronDown size={16} strokeWidth={1.5} className="animate-bounce" />
                         </button>
                       </div>
                     )}
@@ -679,7 +979,7 @@ export default function HochzeitsApp() {
 
             {/* CTA Section */}
             {userRole && cardOpen && (
-              <div className="bg-[#8f9d8d]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
+              <div id="cta-section" className="bg-[#8f9d8d]/40 backdrop-blur-xl px-4 pt-20 pb-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto flex flex-col gap-4">
                   <button 
                     onClick={() => canAccessTab('rsvp') ? setCurrentPage('rsvp') : null}
@@ -688,7 +988,7 @@ export default function HochzeitsApp() {
                         ? 'bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] border-[#c9bb8e]/30 hover:border-[#c9bb8e]/50 text-white shadow-lg hover:shadow-[#4f5e4a]/30'
                         : 'bg-white/90 border-[#2a2f27]/10 text-[#33402e]/60 cursor-not-allowed'
                     }`}>
-                    Zur Zusage {!canAccessTab('rsvp') && '(bald)'}
+                    {t.toRsvp} {!canAccessTab('rsvp') && t.soon}
                   </button>
                 </div>
               </div>
@@ -699,9 +999,9 @@ export default function HochzeitsApp() {
               <div className="bg-[#8f9d8d]/40 backdrop-blur-xl px-4 py-12 border-t border-[#2a2f27]/10">
                 <div className="max-w-2xl mx-auto grid grid-cols-3 gap-4">
                   {[
-                    { label: 'Zusagen', value: attendingCount },
-                    { label: 'Gäste', value: cloudGuests.length },
-                    { label: 'Fragen', value: faqList.length }
+                    { label: t.zusagen, value: attendingCount },
+                    { label: t.gaeste, value: cloudGuests.length },
+                    { label: t.fragen, value: faqList.length }
                   ].map((stat, idx) => (
                     <div key={idx} className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-6 text-center backdrop-blur-sm hover:bg-white/95 hover:border-[#c9bb8e]/30 transition shadow-lg">
                       <p className="text-xs text-[#4f5e4a]/95 uppercase mb-2 font-light tracking-wider">{stat.label}</p>
@@ -718,7 +1018,7 @@ export default function HochzeitsApp() {
         {currentPage === 'timeline' && canAccessTab('timeline') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-8">
             <div className="flex justify-between items-center">
-              <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Ablauf</h2>
+              <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>{t.pageTimeline}</h2>
               {userRole === 'admin' && (
                 <div className="flex gap-2">
                   <button onClick={() => { const newItem = { time: '', event: '', subItems: [] }; updateSiteContent({ timeline: [...siteContent.timeline, newItem] }); }} className="text-[#4f5e4a]/90 hover:text-[#4f5e4a]"><Plus size={20} /></button>
@@ -753,10 +1053,10 @@ export default function HochzeitsApp() {
                     <div onClick={() => item.subItems && item.subItems.length > 0 && setExpandedTimeline(expandedTimeline === idx ? null : idx)} className={`p-6 flex gap-6 ${item.subItems && item.subItems.length > 0 ? 'cursor-pointer' : 'cursor-default'}`}>
                       <p className="font-mono text-[#4f5e4a]/90 w-20">{item.time}</p>
                       <div className="flex-1">
-                        <p className="text-[#33402e]/80 font-light">{item.event}</p>
+                        <p className="text-[#33402e]/80 font-light">{localize(item.event, item.eventEn, item.eventTa)}</p>
                         {item.subItems && item.subItems.length > 0 && expandedTimeline === idx && (
                           <div className="mt-4 space-y-2 border-t border-[#2a2f27]/15 pt-4">
-                            {item.subItems.map((sub, subIdx) => (<p key={subIdx} className="text-[#33402e]/85 text-sm font-light ml-4">• {sub}</p>))}
+                            {item.subItems.map((sub, subIdx) => (<p key={subIdx} className="text-[#33402e]/85 text-sm font-light ml-4">• {localize(sub, item.subItemsEn && item.subItemsEn[subIdx], item.subItemsTa && item.subItemsTa[subIdx])}</p>))}
                           </div>
                         )}
                       </div>
@@ -772,15 +1072,15 @@ export default function HochzeitsApp() {
         {/* RSVP */}
         {currentPage === 'rsvp' && canAccessTab('rsvp') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Zu- und Absagen</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>{t.pageRsvp}</h2>
 
             {rsvpData.length > 0 && (
               <div className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm shadow-sm">
                 <div className="grid grid-cols-2 gap-6">
-                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Zusagen</p><p className="text-4xl font-light text-[#33402e]/95">{attendingCount}</p></div>
-                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Absagen</p><p className="text-4xl font-light text-[#33402e]/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
-                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Erwachsene</p><p className="text-4xl font-light text-[#33402e]/95">{totalAdults}</p></div>
-                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">Kinder</p><p className="text-4xl font-light text-[#33402e]/95">{totalChildren}</p></div>
+                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">{t.zusagen}</p><p className="text-4xl font-light text-[#33402e]/95">{attendingCount}</p></div>
+                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">{t.absagen}</p><p className="text-4xl font-light text-[#33402e]/95">{rsvpData.filter(r => r.attending === false).length}</p></div>
+                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">{t.erwachsene}</p><p className="text-4xl font-light text-[#33402e]/95">{totalAdults}</p></div>
+                  <div className="bg-white/90 rounded-xl p-6 text-center border border-[#2a2f27]/10 hover:border-[#c9bb8e]/30 hover:bg-white/95 transition"><p className="text-sm text-[#4f5e4a]/95 uppercase mb-2 font-light">{t.kinder}</p><p className="text-4xl font-light text-[#33402e]/95">{totalChildren}</p></div>
                 </div>
               </div>
             )}
@@ -806,25 +1106,25 @@ export default function HochzeitsApp() {
 
             {!rsvpData.find(r => r.guest_name === userName) && userRole === 'guest' && (
               <form onSubmit={handleRsvp} className="space-y-8">
-                <div><p className="font-light text-[#33402e]/80 mb-4">Kommst du?</p><div className="space-y-2">{[true, false].map(val => (<label key={val} className="flex items-center p-4 bg-white/90 rounded-xl cursor-pointer hover:bg-white/80 transition border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30"><input type="radio" checked={rsvpForm.attending === val} onChange={() => setRsvpForm({...rsvpForm, attending: val})} className="mr-3" /><span className="text-[#33402e]/80 font-light">{val ? 'Ja, gerne' : 'Leider nein'}</span></label>))}</div></div>
-                {rsvpForm.attending && (<div className="grid grid-cols-2 gap-4">{[{label: 'Erwachsene', key: 'adults'}, {label: 'Kinder (0-14)', key: 'children'}].map(field => (<div key={field.key}><label className="block text-xs text-[#4f5e4a]/95 uppercase mb-2 font-light">{field.label}</label><input type="number" min={field.key === 'children' ? 0 : 1} value={rsvpForm[field.key]} onChange={(e) => setRsvpForm({...rsvpForm, [field.key]: parseInt(e.target.value)})} className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-[#33402e] backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50" /></div>))}</div>)}
-                <button type="submit" className="w-full bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] text-white border border-[#c9bb8e]/30 py-4 rounded-xl transition font-light shadow-lg hover:shadow-[#4f5e4a]/30 uppercase text-sm tracking-wider">Speichern</button>
+                <div><p className="font-light text-[#33402e]/80 mb-4">{t.kommstDu}</p><div className="space-y-2">{[true, false].map(val => (<label key={val} className="flex items-center p-4 bg-white/90 rounded-xl cursor-pointer hover:bg-white/80 transition border border-[#2a2f27]/15 hover:border-[#c9bb8e]/30"><input type="radio" checked={rsvpForm.attending === val} onChange={() => setRsvpForm({...rsvpForm, attending: val})} className="mr-3" /><span className="text-[#33402e]/80 font-light">{val ? t.jaGerne : t.leiderNein}</span></label>))}</div></div>
+                {rsvpForm.attending && (<div className="grid grid-cols-2 gap-4">{[{label: t.erwachseneLabel, key: 'adults'}, {label: t.kinderLabel, key: 'children'}].map(field => (<div key={field.key}><label className="block text-xs text-[#4f5e4a]/95 uppercase mb-2 font-light">{field.label}</label><input type="number" min={field.key === 'children' ? 0 : 1} value={rsvpForm[field.key]} onChange={(e) => setRsvpForm({...rsvpForm, [field.key]: parseInt(e.target.value)})} className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-[#33402e] backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50" /></div>))}</div>)}
+                <button type="submit" className="w-full bg-gradient-to-r from-[#5b6b56] via-[#4f5e4a] to-[#434f3f] hover:from-[#4f5e4a] hover:via-[#c9bb8e] hover:to-[#53604e] text-white border border-[#c9bb8e]/30 py-4 rounded-xl transition font-light shadow-lg hover:shadow-[#4f5e4a]/30 uppercase text-sm tracking-wider">{t.speichern}</button>
               </form>
             )}
 
-            {rsvpData.find(r => r.guest_name === userName) && userRole === 'guest' && (<div className="bg-green-900/30 border border-green-500/40 rounded-xl p-6 text-center backdrop-blur-sm"><p className="text-green-300/90 font-light">✓ Danke für deine Zusage!</p></div>)}
+            {rsvpData.find(r => r.guest_name === userName) && userRole === 'guest' && (<div className="bg-green-900/30 border border-green-500/40 rounded-xl p-6 text-center backdrop-blur-sm"><p className="text-green-300/90 font-light">{t.dankeZusage}</p></div>)}
           </div>
         )}
 
         {/* FAQ */}
         {currentPage === 'faq' && canAccessTab('faq') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-8">
-            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>FAQ</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>{t.pageFaq}</h2>
 
             <form onSubmit={handleAddFaq} className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-6 backdrop-blur-sm shadow-sm">
-              <p className="text-sm text-[#4f5e4a]/95 uppercase mb-4 font-light tracking-wider">Deine Frage</p>
+              <p className="text-sm text-[#4f5e4a]/95 uppercase mb-4 font-light tracking-wider">{t.deineFrage}</p>
               <div className="flex gap-2">
-                <input type="text" value={newFaqQuestion} onChange={(e) => setNewFaqQuestion(e.target.value)} placeholder="Frage stellen..." className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
+                <input type="text" value={newFaqQuestion} onChange={(e) => setNewFaqQuestion(e.target.value)} placeholder={t.frageStellen} className="flex-1 bg-white/80 border border-[#2a2f27]/20 rounded-lg px-4 py-3 text-sm text-[#33402e] placeholder-[#5b6b56]/40 focus:outline-none focus:ring-1 focus:ring-[#c9bb8e]/50 backdrop-blur-sm" />
                 <button className="bg-gradient-to-r from-[#5b6b56] to-[#434f3f] hover:from-[#4f5e4a] hover:to-[#53604e] text-white px-6 py-3 rounded-lg transition shadow-lg"><Plus size={20} /></button>
               </div>
             </form>
@@ -834,8 +1134,8 @@ export default function HochzeitsApp() {
                 const canDelete = userRole === 'admin' || (userRole === 'guest' && faq.author === userName && faq.is_from_guest);
                 return (
                   <div key={faq.id} className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl overflow-hidden backdrop-blur-sm hover:border-[#c9bb8e]/30 hover:bg-white/95 transition shadow-sm">
-                    <button onClick={() => setExpandedTimeline(expandedTimeline === faq.id ? null : faq.id)} className="w-full p-6 flex justify-between items-start cursor-pointer"><div className="text-left flex-1"><p className="font-light text-[#33402e]/90">{faq.question}</p><p className="text-xs text-[#4f5e4a]/90 mt-2 font-light">{faq.is_from_guest ? 'Gast Frage' : 'Admin'}</p></div><div className="flex items-center gap-2">{canDelete && <button onClick={(e) => { e.stopPropagation(); handleDeleteFaq(faq.id); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={18} /></button>}<ChevronDown size={20} className={`text-[#4f5e4a]/75 transition ${expandedTimeline === faq.id ? 'rotate-180' : ''}`} /></div></button>
-                    {expandedTimeline === faq.id && (<div className="border-t border-[#2a2f27]/15 p-6 space-y-4 bg-white/90">{userRole === 'admin' && !faq.answer ? (<textarea defaultValue={faq.answer} onBlur={(e) => updateFaqAnswer(faq.id, e.target.value)} placeholder="Antwort..." rows="3" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-3 py-2 text-sm text-[#33402e] placeholder-[#5b6b56]/40 backdrop-blur-sm" />) : (<div><p className="text-[#33402e]/80 text-sm font-light mb-3">{faq.answer || 'Noch keine Antwort'}</p>{userRole === 'admin' && faq.answer && <button onClick={() => { const newAnswer = prompt('Bearbeiten:', faq.answer); if (newAnswer !== null) updateFaqAnswer(faq.id, newAnswer); }} className="text-[#4f5e4a]/90 hover:text-[#4f5e4a] text-sm font-light">✏️ Bearbeiten</button>}</div>)}</div>)}
+                    <button onClick={() => setExpandedTimeline(expandedTimeline === faq.id ? null : faq.id)} className="w-full p-6 flex justify-between items-start cursor-pointer"><div className="text-left flex-1"><p className="font-light text-[#33402e]/90">{localize(faq.question, faq.question_en, faq.question_ta)}</p><p className="text-xs text-[#4f5e4a]/90 mt-2 font-light">{faq.is_from_guest ? t.gastFrage : t.admin}</p></div><div className="flex items-center gap-2">{canDelete && <button onClick={(e) => { e.stopPropagation(); handleDeleteFaq(faq.id); }} className="text-red-400/70 hover:text-red-300"><Trash2 size={18} /></button>}<ChevronDown size={20} className={`text-[#4f5e4a]/75 transition ${expandedTimeline === faq.id ? 'rotate-180' : ''}`} /></div></button>
+                    {expandedTimeline === faq.id && (<div className="border-t border-[#2a2f27]/15 p-6 space-y-4 bg-white/90">{userRole === 'admin' && !faq.answer ? (<textarea defaultValue={faq.answer} onBlur={(e) => updateFaqAnswer(faq.id, e.target.value)} placeholder="Antwort..." rows="3" className="w-full bg-white/80 border border-[#2a2f27]/20 rounded-lg px-3 py-2 text-sm text-[#33402e] placeholder-[#5b6b56]/40 backdrop-blur-sm" />) : (<div><p className="text-[#33402e]/80 text-sm font-light mb-3">{localize(faq.answer, faq.answer_en, faq.answer_ta) || t.nochKeineAntwort}</p>{userRole === 'admin' && faq.answer && <button onClick={() => { const newAnswer = prompt('Bearbeiten:', faq.answer); if (newAnswer !== null) updateFaqAnswer(faq.id, newAnswer); }} className="text-[#4f5e4a]/90 hover:text-[#4f5e4a] text-sm font-light">✏️ Bearbeiten</button>}</div>)}</div>)}
                   </div>
                 );
               })}
@@ -846,7 +1146,7 @@ export default function HochzeitsApp() {
         {/* FOTOS */}
         {currentPage === 'fotos' && canAccessTab('fotos') && (
           <div className="max-w-2xl mx-auto px-4 py-16 space-y-12">
-            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>Fotogalerie</h2>
+            <h2 className="text-3xl font-light text-[#33402e]/95 script-font" style={{ fontWeight: 400 }}>{t.pageFotos}</h2>
 
             {userRole === 'admin' && (
               <div className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 backdrop-blur-sm shadow-sm">
@@ -861,11 +1161,11 @@ export default function HochzeitsApp() {
             {userRole !== 'admin' && (
               siteContent.googleDriveLink ? (
                 <div className="bg-white/90 border border-[#2a2f27]/15 rounded-2xl p-8 space-y-6 text-center backdrop-blur-sm shadow-sm">
-                  {siteContent.googleDriveUploadLink && (<div className="bg-white/90 rounded-xl p-6 border border-[#2a2f27]/10"><h3 className="text-lg font-light text-[#33402e]/90 mb-4">Fotos hochladen</h3><p className="text-[#33402e]/90 text-sm font-light whitespace-pre-line">{siteContent.googleDriveUploadLink}</p></div>)}
-                  <a href={siteContent.googleDriveLink} target="_blank" rel="noopener noreferrer" className="inline-block bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] text-[#33402e] border border-[#8a6a52]/30 px-12 py-4 rounded-lg transition font-light shadow-lg hover:shadow-[#705340]/20">Zur Galerie →</a>
+                  {siteContent.googleDriveUploadLink && (<div className="bg-white/90 rounded-xl p-6 border border-[#2a2f27]/10"><h3 className="text-lg font-light text-[#33402e]/90 mb-4">{t.fotosHochladen}</h3><p className="text-[#33402e]/90 text-sm font-light whitespace-pre-line">{siteContent.googleDriveUploadLink}</p></div>)}
+                  <a href={siteContent.googleDriveLink} target="_blank" rel="noopener noreferrer" className="inline-block bg-gradient-to-r from-[#705340] via-[#604030] to-[#705340] hover:from-[#8a6a52] hover:via-[#705340] hover:to-[#8a6a52] text-[#33402e] border border-[#8a6a52]/30 px-12 py-4 rounded-lg transition font-light shadow-lg hover:shadow-[#705340]/20">{t.zurGalerie}</a>
                 </div>
               ) : (
-                <div className="text-center py-12"><p className="text-[#33402e]/65 font-light">Admin: Link hinzufügen</p></div>
+                <div className="text-center py-12"><p className="text-[#33402e]/65 font-light">{t.adminLinkFehlt}</p></div>
               )
             )}
           </div>
@@ -980,6 +1280,56 @@ export default function HochzeitsApp() {
                   )}
                   <p className="text-xs text-[#33402e]/75 italic">✓ Gespeichert in Cloud - gültig überall sofort</p>
                 </div>
+
+                <div className="space-y-4">
+                  <h3 className="text-lg font-light text-[#33402e]/90">Übersetzungen (Englisch &amp; Tamil)</h3>
+                  <p className="text-xs text-[#33402e]/75">
+                    Übersetzt die Beschreibung auf der Einladungskarte, alle Ablauf-Punkte und alle FAQ-Fragen/-Antworten automatisch ins Englische und Tamil. Gäste sehen die jeweilige Version, sobald sie oben rechts die Sprache wechseln.
+                  </p>
+                  <button
+                    onClick={translateAllContent}
+                    disabled={translating}
+                    className="w-full bg-gradient-to-r from-[#5b6b56] to-[#434f3f] hover:from-[#4f5e4a] hover:to-[#53604e] text-white py-3 rounded-lg transition font-light shadow-lg disabled:opacity-60">
+                    {translating ? 'Übersetze …' : '🌐 Übersetzungen aktualisieren'}
+                  </button>
+
+                  <div className="space-y-2 pt-2 border-t border-[#2a2f27]/15">
+                    <label className="block text-xs text-[#33402e]/75 font-light">Beschreibung auf Englisch (manuell anpassen)</label>
+                    <textarea
+                      value={descriptionEnDraft}
+                      onChange={(e) => setDescriptionEnDraft(e.target.value)}
+                      onBlur={() => updateSiteContent({ descriptionEn: descriptionEnDraft })}
+                      rows="2"
+                      placeholder="Englische Beschreibung"
+                      className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-xs shadow-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-[#2a2f27]/15">
+                    <label className="block text-xs text-[#33402e]/75 font-light">Beschreibung auf Tamil (manuell anpassen)</label>
+                    <textarea
+                      value={descriptionTaDraft}
+                      onChange={(e) => setDescriptionTaDraft(e.target.value)}
+                      onBlur={() => updateSiteContent({ descriptionTa: descriptionTaDraft })}
+                      rows="2"
+                      placeholder="Tamilische Beschreibung"
+                      className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-xs shadow-sm"
+                    />
+                  </div>
+
+                  <div className="space-y-2 pt-2 border-t border-[#2a2f27]/15">
+                    <label className="block text-xs text-[#33402e]/75 font-light">Eure Namen auf Tamil (Schreibweise, z. B. பிரா &amp; துஜி)</label>
+                    <input
+                      type="text"
+                      value={coupleNamesTaDraft}
+                      onChange={(e) => setCoupleNamesTaDraft(e.target.value)}
+                      onBlur={() => updateSiteContent({ coupleNamesTa: coupleNamesTaDraft })}
+                      placeholder="Namen auf Tamil, mit & getrennt"
+                      className="w-full bg-white/90 border border-amber-800/30 rounded px-2 py-1 text-stone-800 text-xs shadow-sm"
+                    />
+                    <p className="text-[11px] text-[#33402e]/60 font-light">Wird nur bei Tamil-Ansicht anstelle der normalen Namen angezeigt. Leer lassen, um die normale Schreibweise zu behalten.</p>
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -987,7 +1337,7 @@ export default function HochzeitsApp() {
       </div>
 
       <footer className="relative z-10 bg-[#8f9d8d]/55 border-t border-[#2a2f27]/15 py-8 text-center text-[#33402e]/85 text-xs font-light mt-20 backdrop-blur">
-        <p>Hochzeitswebseite • Alle Daten sicher</p>
+        <p>{t.footer}</p>
       </footer>
     </div>
   );
